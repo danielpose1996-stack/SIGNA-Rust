@@ -1,0 +1,250 @@
+<div class="shell" [style.--accent]="data.settings.color || '#165f57'">
+<aside>
+  <h1><span>{{data.settings.icon || 'Σ'}}</span> SIGNA</h1>
+  <small>{{data.settings.teacher || 'Gestión académica'}}</small>
+  <label>Período<select [ngModel]="termId" (ngModelChange)="chooseTerm($event)" [disabled]="busy()">
+    @for(t of data.terms;track t.id){<option [value]="t.id">{{t.year}} · {{t.half}}</option>}
+  </select></label>
+  <label>Materia<select [ngModel]="courseId" (ngModelChange)="openCourse($event)" [disabled]="busy()">
+    @for(c of courses;track c.id){<option [value]="c.id">{{c.name}} {{c.section}}</option>}
+  </select></label>
+  <nav>@for(p of pages; track p){
+    <button [class.current]="page===p" [disabled]="busy() || (!selected && p!=='Inicio' && p!=='Ajustes')" (click)="go(p)">{{p}}</button>
+  }</nav>
+</aside>
+<main>
+<header><div><small>{{selected?.name || 'Espacio docente'}}</small><h2>{{page}}</h2></div>
+  <button [disabled]="busy()" (click)="reload()">Actualizar</button>
+  <button class="primary" [disabled]="!canEdit || !changed" (click)="save()">Guardar cambios</button>
+</header>
+<div aria-live="polite" class="status">{{busy()?'Procesando…':message()}} {{notice()}} @if(ready && changed){ · Hay cambios sin guardar}</div>
+<fieldset [disabled]="!canEdit">
+@if(page==='Inicio'){
+  <section><h3>Períodos académicos</h3>
+  <div class="row"><label>Año<input type="number" min="1" max="9999" [(ngModel)]="year"></label>
+  <label>Semestre<select [(ngModel)]="half"><option [ngValue]="1">1</option><option [ngValue]="2">2</option></select></label>
+  <button class="primary" (click)="newTerm()">Crear semestre</button>
+  @if(term){<button class="danger" (click)="removeTerm()">Eliminar semestre seleccionado</button>}</div></section>
+  @if(term){
+    <section><h3>{{editingCourse.cuts.length?'Editar materia':'Agregar materia'}}</h3>
+    <div class="row">
+    <label>Período<select [(ngModel)]="editingCourse.term"><option value="">Actual</option>
+      @for(t of data.terms;track t.id){<option [value]="t.id">{{t.year}} · {{t.half}}</option>}
+    </select></label>
+    <label>Código<input [(ngModel)]="editingCourse.code"></label>
+    <label>Nombre<input [(ngModel)]="editingCourse.name"></label>
+    <label>Escuela<input [(ngModel)]="editingCourse.school"></label>
+    <label>Grupo o sección<input [(ngModel)]="editingCourse.section"></label>
+    @if(copied.length){<label><input type="checkbox" [(ngModel)]="useCopy"> Pegar parámetros</label>}
+    <button class="primary" (click)="addCourse()">Guardar materia</button></div></section>
+    <label>Buscar materias de un estudiante<input type="search" [(ngModel)]="search" placeholder="Nombre o apellido"></label>
+    @for(c of filtered;track c.id){
+      <section><h3>{{c.code}} · {{c.name}} {{c.section}}</h3>
+      <p>{{c.school}} · {{c.students.length}} estudiantes · {{c.cuts.length}} cortes</p>
+      <div class="row"><button class="primary" (click)="openCourse(c.id)">Abrir</button><button (click)="editCourse(c)">Editar</button>
+      <button (click)="copy(c)">Copiar parámetros</button><button class="danger" (click)="removeCourse(c)">Eliminar</button></div>
+      <div class="cards">@for(k of c.cuts;track k.id){
+        @let r=stats(c,k);
+        <article><strong>{{k.name}}</strong>
+        @if(!valid(active(k.groups))){<p>Configura las actividades del corte.</p>}@else{
+          <h3>{{fmt(r.average)}} / 5,0</h3>
+          <p>{{r.complete}} completos · {{r.pending}} pendientes</p>
+          <small>Mín. {{fmt(r.low)}} · Máx. {{fmt(r.high)}}</small>
+        }</article>
+      }</div><small>Los pendientes aportan cero al cálculo. Consulta la final en Nota consolidada.</small></section>
+    }@empty{<p>No se encontraron materias en este período.</p>}
+  }
+}
+@if(page==='Ajustes'){
+  <section><h3>Apariencia</h3><div class="row">
+    <label>Docente<input [(ngModel)]="data.settings.teacher"></label>
+    <label>Icono<select [(ngModel)]="data.settings.icon">@for(icon of ['Σ','◆','✦','◎'];track icon){<option>{{icon}}</option>}</select></label>
+    <label>Color principal<input type="color" [(ngModel)]="data.settings.color"></label>
+    <label><input type="checkbox" [(ngModel)]="data.settings.scale"> Colorear definitivas por rendimiento</label>
+  </div></section>
+  <section><h3>Respaldos locales</h3><p>{{folder || 'Selecciona una carpeta para las copias automáticas y manuales.'}}</p>
+    <p>Las copias nuevas se guardan sin cifrar. Protege el acceso a la carpeta. Solo se restauran copias de esta versión Rust.</p>
+    <div class="row"><button (click)="storage('choose_folder')">Elegir carpeta</button>
+    <button [disabled]="!folder" (click)="storage('backup')">Crear copia manual</button>
+    <button [disabled]="!folder" (click)="storage('restore')">Restaurar copia</button></div>
+  </section>
+  <section><h3>Aplicación</h3><p>El catálogo, las preferencias y las copias se guardan fuera del instalador. La actualización requiere conexión.</p>
+    <div class="row"><button (click)="update()">Buscar actualizaciones</button>
+    <button class="danger" (click)="storage('clear_local')">Limpiar datos de este equipo</button></div>
+  </section>
+}
+@if(selected;as c){
+  @if(page==='Estudiantes'){
+    @if(!plan.length){
+    <section><h3>Datos del estudiante</h3><div class="row">
+      <label>Nombre completo<input maxlength="240" [(ngModel)]="editingStudent.name"></label>
+      <label>Documento<input maxlength="80" [(ngModel)]="editingStudent.document"></label>
+      <label>Teléfono<input type="tel" maxlength="40" [(ngModel)]="editingStudent.phone"></label>
+      <label>Correo<input type="email" maxlength="254" [(ngModel)]="editingStudent.email"></label>
+      <button class="primary" (click)="addStudent()">Guardar estudiante</button><button (click)="editStudent()">Cancelar</button>
+    </div></section>
+    <section><h3>Agregar una lista</h3><div class="row">
+      <label>Excel de UNIPAZ · XLSX<input #file type="file" accept=".xlsx" (change)="excel(file)"></label>
+      <label>Un nombre por línea<textarea [(ngModel)]="list"></textarea></label>
+      <button [disabled]="!list.trim()" (click)="pasteStudents()">Vista previa</button>
+    </div></section>
+    }@else{
+    <section><h3>Vista previa · {{accepted}} de {{plan.length}} registros aplicables</h3>
+      <p>Las actualizaciones conservan el nombre registrado y los contactos que no se suministraron.</p>
+      <div class="scroll"><table><thead><tr><th>Fila</th><th>Nombre</th><th>Documento</th><th>Teléfono</th><th>Correo</th><th>Acción</th></tr></thead>
+      <tbody>@for(r of plan;track r.row){
+        <tr><td>{{r.row}}</td><td>{{r.student.name}}</td><td>{{r.student.document}}</td><td>{{r.student.phone}}</td><td>{{r.student.email}}</td>
+        <td>{{r.reason || (r.action==='update'?'Actualizar contactos':'Agregar')}}</td></tr>
+      }</tbody></table></div>
+      <button class="primary" [disabled]="!accepted" (click)="importRows()">Confirmar importación</button>
+      <button (click)="plan=[]">Cancelar</button>
+    </section>}
+  }
+  @if(!['Inicio','Ajustes','Cortes'].includes(page)){
+    <div class="row"><label>Buscar estudiante<input type="search" [(ngModel)]="search" (ngModelChange)="pending=[]"></label><p>{{visible.length}} de {{c.students.length}}</p></div>
+  }
+  @if(page==='Estudiantes' && !plan.length){
+    <section><div class="scroll"><table><thead><tr><th>Nombre</th><th>Documento</th><th>Teléfono</th><th>Correo</th><th>Acciones</th></tr></thead><tbody>
+    @for(s of visible;track s.id){<tr><td>{{s.name}}</td><td>{{s.document}}</td><td><details><summary>Ver</summary>{{s.phone || '—'}}</details></td><td>{{s.email}}</td>
+      <td><button (click)="editStudent(s)">Editar</button><button class="danger" (click)="removeStudent(s)">Eliminar</button></td></tr>}
+    </tbody></table></div><button class="danger" [disabled]="!c.students.length" (click)="removeStudent()">Eliminar toda la lista</button></section>
+  }
+  @if(['Cortes','Notas','Asistencia'].includes(page)){
+    <div class="row"><label>Corte<select [ngModel]="cutId" (ngModelChange)="changeCut($event)">
+      @for(k of c.cuts;track k.id){<option [value]="k.id">{{k.name}} · {{k.weight}} % {{k.locked?'· Bloqueado':''}}</option>}
+    </select></label>
+    @if(page==='Cortes'){<button (click)="addCut()">Añadir corte</button>}
+    @if(cut;as k){<button (click)="k.locked=!k.locked;save()">{{k.locked?'Desbloquear':'Bloquear'}} corte</button>}</div>
+  }
+  @if(page==='Cortes' || page==='Nota consolidada'){
+    <section><h3>Peso en la nota final</h3><div class="row">
+    @for(k of c.cuts;track k.id){
+      <label>{{k.name}} · %<input type="number" min="0" max="100" [(ngModel)]="k.weight"></label>
+    }</div>
+    @if(!valid(c.cuts)){<p class="danger">Los cortes deben sumar 100 % para calcular la nota final.</p>}</section>
+  }
+  @if(cut;as k){
+    @if(page==='Cortes'){
+      <fieldset [disabled]="k.locked"><section><div class="row"><label>Nombre del corte<input [(ngModel)]="k.name"></label>
+        <button (click)="addGroup()">Agregar actividad</button><button class="danger" (click)="removeCut()">Eliminar corte</button></div>
+      @if(!valid(active(k.groups))){<p class="danger">Las actividades activas deben sumar 100 %.</p>}
+      @for(g of k.groups;track g.id){
+        <article><div class="row"><label>Actividad<input [(ngModel)]="g.name"></label><label>Peso %<input type="number" [(ngModel)]="g.weight"></label>
+          <button (click)="g.removed=!g.removed">{{g.removed?'Recuperar':'Retirar'}}</button>
+          @if(!g.removed){<button (click)="addSub(g)">Añadir subactividad</button>}
+        </div>
+        @if(g.subs.length && !g.removed){
+          <label><input type="checkbox" [(ngModel)]="g.weighted"> Usar porcentajes internos</label>
+          @if(g.weighted && !valid(active(g.subs))){<p class="danger">Los pesos internos deben sumar 100 %.</p>}
+          @for(sub of g.subs;track sub.id){
+            <div class="row"><label>Subactividad<input [(ngModel)]="sub.name"></label>
+            @if(g.weighted){<label>Peso interno %<input type="number" [(ngModel)]="sub.weight"></label>}
+            <button (click)="sub.removed=!sub.removed">{{sub.removed?'Recuperar':'Retirar'}}</button></div>
+          }
+        }</article>
+      }</section></fieldset>
+    }
+    @if(page==='Notas'){
+      <section><div class="row"><button (click)="print('simple')">PDF simplificado</button><button (click)="print('detail')">PDF detallado</button></div>
+      <fieldset [disabled]="k.locked">
+      <div class="row"><label>Columna<select [(ngModel)]="column" (ngModelChange)="pending=[]"><option value="">Seleccionar</option>
+      @for(item of columns;track item.id){<option [value]="item.id">{{item.name}}</option>}</select></label>
+      <button [disabled]="!column" (click)="copyColumn()">Copiar columna</button>
+      <label><input type="checkbox" [(ngModel)]="everyone" (ngModelChange)="pending=[]"> Asignar a todos, incluidos los ocultos</label>
+      <label>{{everyone?'Nota única':'Una nota por línea'}}<textarea [(ngModel)]="paste" (ngModelChange)="pending=[]"></textarea></label>
+      <button [disabled]="!column" (click)="previewGrades()">Vista previa</button></div>
+      @if(pending.length){<article>@for(r of pending;track r.id){<p>{{studentName(r.id)}} · {{fmt(r.value)}} {{r.replace?'· Reemplazar':''}}</p>}
+      <button (click)="applyGrades()">Aplicar notas</button><button (click)="pending=[]">Cancelar</button></article>}
+      </fieldset>
+      <div class="scroll"><table><thead><tr><th>Estudiante</th>
+      @for(item of columns;track item.id){<th>{{item.name}}</th>}
+      @for(g of k.groups;track g.id){@if(!g.removed){<th>{{g.name}} · {{g.weight}} %</th>}}
+      <th>Definitiva</th><th>Estado</th></tr></thead><tbody>
+      @for(s of visible;track s.id){@let r=grade(k,s.id);
+        <tr><td>{{s.name}}</td>
+        @for(item of columns;track item.id){
+          <td><input class="score" #field [disabled]="k.locked" [attr.aria-label]="s.name+' '+item.name" inputmode="decimal" [value]="k.grades[s.id]?.[item.id] ?? ''" (change)="note(s.id,item.id,field)" (keydown.enter)="field.blur();save()"></td>
+        }
+        @for(g of k.groups;track g.id){@if(!g.removed){<td>{{fmt(groupScore(k,g,s.id))}}</td>}}
+        <td [style.color]="color(r.score)">{{fmt(r.score)}}</td><td>{{r.complete?'Completo':'Pendiente'}}</td></tr>
+      }</tbody></table></div></section>
+      <fieldset [disabled]="k.locked"><section><h3>Bonificación</h3><div class="row">
+      <label>Actividad, promedio o trabajo<select [ngModel]="bonus" (ngModelChange)="editBonus($event)"><option value="">Seleccionar</option>
+        @for(item of targets;track item.id){<option [value]="item.id">{{item.name}}</option>}</select></label>
+      @if(bonus){<label>Puntos para el grupo<input [(ngModel)]="points"></label><button (click)="allBonus()">Sustituir en borrador</button>}</div>
+      @if(bonus){
+       <table><thead><tr><th>Nombre</th><th>Original</th><th>Puntos</th><th>Resultado</th></tr></thead><tbody>
+       @for(s of c.students;track s.id){<tr><td>{{s.name}}</td><td>{{fmt(original(s))}}</td><td><input [(ngModel)]="draft[s.id]"></td><td>{{fmt(adjusted(s))}}</td></tr>}
+       </tbody></table><button (click)="applyBonus()">Guardar bonificación</button><button (click)="editBonus('')">Descartar</button>
+      }</section></fieldset>
+    }
+    @if(page==='Asistencia'){
+      <fieldset [disabled]="k.locked"><section><div class="row">
+      <label>Semana<input [(ngModel)]="editingWeek.name"></label>
+      <label>Tipo<select [(ngModel)]="editingWeek.kind"><option>Clase</option><option>Actividad</option></select></label>
+      <label>Fecha opcional<input type="date" [(ngModel)]="editingWeek.date"></label>
+      <label><input type="checkbox" [(ngModel)]="allPresent"> Presentes al crear</label>
+      <button (click)="addWeek()">Guardar semana</button></div>
+      @for(w of k.weeks;track w.id){<div class="row"><p>{{w.name}} · {{w.kind}} {{w.date}}</p>
+        <button (click)="editWeek(w)">Editar</button><button (click)="w.removed=!w.removed">{{w.removed?'Recuperar':'Retirar'}}</button></div>}
+      <label><input type="checkbox" [(ngModel)]="k.enabled"> Nota informativa de asistencia</label>
+      @if(k.enabled){<div class="row">@for(m of marks;track m){<label>{{m}}<input type="number" min="0" max="5" step="0.1" [(ngModel)]="k.points[m]"></label>}</div>}
+      </section></fieldset>
+      <section><div class="scroll"><table><thead><tr><th>Nombre</th>
+      @for(w of k.weeks;track w.id){@if(!w.removed){<th>{{w.name}} {{w.date}}</th>}}
+      <th>P+T / evaluables</th><th>Porcentaje</th><th>Estado</th><th>Nota</th><th>Detalle</th></tr></thead><tbody>
+      @for(s of visible;track s.id){@let a=attendance(k,s.id);
+        <tr><td>{{s.name}}</td>
+        @for(w of k.weeks;track w.id){@if(!w.removed){
+          <td><select [disabled]="k.locked" [(ngModel)]="w.marks[s.id]" [attr.aria-label]="s.name+' '+w.name">
+          <option value="">—</option>@for(m of marks;track m){<option>{{m}}</option>}<option value="X">Sin clase</option></select></td>
+        }}
+        <td>{{a.present}} / {{a.total}}</td><td>{{fmt(a.percent)}} %</td><td>{{a.status}}</td><td>{{fmt(a.score)}}</td>
+        <td><details><summary>Detalle</summary>P {{a.counts.P}} · A {{a.counts.A}} · J {{a.counts.J}} · T {{a.counts.T}}
+          <button (click)="print('attendance',s.id)">PDF individual</button></details></td></tr>
+      }</tbody></table></div></section>
+    }
+  }
+  @if(page==='Nota consolidada' || page==='Asistencia consolidada'){
+    <section>@if(page==='Nota consolidada'){<button (click)="print('final')">PDF consolidado</button>}
+    <div class="scroll"><table><thead><tr><th>Nombre</th>
+      @for(k of c.cuts;track k.id){<th>{{k.name}}</th>}
+      @if(page==='Nota consolidada'){<th>Final</th><th>Mínima</th><th>Estado</th>}@else{<th>Faltas totales</th>}</tr></thead><tbody>
+      @for(s of visible;track s.id){<tr><td>{{s.name}}</td>
+        @for(k of c.cuts;track k.id){@if(page==='Nota consolidada'){
+          <td [style.color]="color(grade(k,s.id).score)">{{fmt(grade(k,s.id).score)}}</td>
+        }@else{<td>{{attendance(k,s.id).absent}}</td>}}
+        @if(page==='Nota consolidada'){@let f=result(s.id);<td [style.color]="color(f.score)">{{fmt(f.score)}}</td><td>{{fmt(f.min)}}</td><td>{{f.status}}</td>}
+        @else{<td>{{absences(s.id)}}</td>}</tr>}
+    </tbody></table></div></section>
+  }
+}
+</fieldset>
+</main>
+</div>
+@if(report && selected;as c){
+<div class="print"><h1>SIGNA · {{c.name}}</h1><p>{{data.settings.teacher}} · {{report==='final'?'Nota consolidada':cut?.name}}</p>
+@if(report==='detail'){<p>Los vacíos aportan 0,0 solo a los cálculos.</p>}
+@if(report==='attendance' && cut;as k){
+  <h2>{{studentName(personal)}}</h2>
+  @for(w of k.weeks;track w.id){@if(!w.removed){<p>{{w.name}} · {{w.date}} · {{w.marks[personal] || 'Pendiente'}}</p>}}
+  @let a=attendance(k,personal);
+  <p>Presentes {{a.counts.P}} · Ausentes {{a.counts.A}} · Justificadas {{a.counts.J}} · Tardes {{a.counts.T}} · {{fmt(a.percent)}} %</p>
+}@else{
+  <table><thead><tr><th>Nombre</th>
+    @if(report==='final'){@for(k of c.cuts;track k.id){<th>{{k.name}} {{k.weight}} %</th>}}
+    @if(report==='detail'){<th>Actividades y trabajos</th>}<th>Definitiva</th></tr></thead><tbody>
+    @for(s of c.students;track s.id){
+      <tr><td>{{s.name}}</td>
+      @if(report==='final'){@for(k of c.cuts;track k.id){<td>{{fmt(grade(k,s.id).score)}}</td>}<td>{{fmt(result(s.id).score)}}</td>}
+      @else { @if(cut;as k){
+        @if(report==='detail'){<td>@for(g of k.groups;track g.id){@if(!g.removed){
+          <p>{{g.name}} ({{g.weight}} %) · {{fmt(groupScore(k,g,s.id))}}</p>
+          @for(x of g.subs;track x.id){@if(!x.removed){<span>{{x.name}} ({{g.weighted?x.weight:fmt(100/active(g.subs).length)}} %) · {{fmt(k.grades[s.id]?.[x.id])}} </span>}}
+        }}</td>}
+        <td>{{fmt(grade(k,s.id).score)}}</td>
+      }}</tr>
+    }</tbody></table>
+}
+</div>
+}

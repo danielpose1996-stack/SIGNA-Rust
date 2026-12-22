@@ -1,0 +1,16 @@
+{
+  "identifier": "desktop",
+  "windows": [
+    "main"
+  ],
+  "platforms": [
+    "macOS",
+    "windows"
+  ],
+  "permissions": [
+    "core:default",
+    "updater:default",
+    "process:allow-restart",
+    "dialog:allow-message"
+  ]
+}

@@ -1,0 +1,31 @@
+name: Pruebas de escritorio sin publicar
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-latest, target: x86_64-pc-windows-msvc, bundles: nsis }
+          - { runner: windows-11-arm, target: aarch64-pc-windows-msvc, bundles: nsis }
+          - { runner: macos-15-intel, target: x86_64-apple-darwin, bundles: 'app,dmg' }
+          - { runner: macos-15, target: aarch64-apple-darwin, bundles: 'app,dmg' }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+      - run: rustup target add ${{ matrix.target }}
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --all-features
+      - run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --all-features -- -D warnings
+      - run: npm run tauri -- build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+      - run: cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
