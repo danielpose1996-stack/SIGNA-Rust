@@ -1,4 +1,4 @@
-name: SIGNA 0.1.0 preliminar de evaluación
+name: SIGNA 0.1.1 preliminar de evaluación
 on:
   push:
     branches: [main]
@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    if: github.repository == 'danielpose1996-stack/SIGNA-Rust' && github.event.before == 'ef8b97c2d5c2fcfa37a3b9146c5090a720a4e113'
+    if: github.repository == 'danielpose1996-stack/SIGNA-Rust' && github.event.before == 'cadc2b43d6d0e1b6f0bded1ced75bec22fbecd75'
     uses: ./.github/workflows/verify.yml
     with:
       preview: true
@@ -40,7 +40,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh release create v0.1.0-preview.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
-            --title "SIGNA 0.1.0 · Evaluación 1" \
-            --notes "Para pruebas con datos ficticios. Sin firma de editor, notarización ni actualizaciones automáticas. Windows y macOS pueden advertir o bloquear la instalación. Respeta las políticas del equipo. Windows 11 usa EXE x64 o ARM64. Mac usa DMG arm64 para Apple Silicon o x64 para Intel. Verifica SHA256SUMS.txt. Consulta los mínimos y limitaciones en docs/sdd/ENTREGA.md del código asociado. No se certifica la instalación en equipos finales." \
+          gh release create v0.1.1-preview.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "SIGNA 0.1.1 · Evaluación 1" \
+            --notes "Para pruebas con datos ficticios. Instala esta edición una vez manualmente para habilitar Buscar actualizaciones. Solo acepta versiones estables posteriores con firma válida del actualizador. Hasta que se publique la primera estable, el canal puede no estar disponible. Sin firma de editor ni notarización. Windows y macOS pueden advertir o bloquear la instalación. Respeta las políticas del equipo. Windows 11 usa EXE x64 o ARM64. Mac usa DMG arm64 para Apple Silicon o x64 para Intel. Verifica SHA256SUMS.txt. Consulta los mínimos y limitaciones en docs/sdd/ENTREGA.md del código asociado. No se certifica la instalación en equipos finales." \
             SIGNA-windows-{x64,arm64}.exe SIGNA-macos-{x64,arm64}.dmg SHA256SUMS.txt

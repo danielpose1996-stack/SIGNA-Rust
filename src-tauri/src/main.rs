@@ -26,7 +26,7 @@ fn public_key() -> Option<&'static str> {
     updater_key(
         std::env::consts::OS,
         std::env::consts::ARCH,
-        option_env!("SIGNA_UPDATER_PUBLIC_KEY"),
+        Some(include_str!("../updater.pub")),
     )
 }
 

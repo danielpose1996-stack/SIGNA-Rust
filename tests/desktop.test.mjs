@@ -93,3 +93,98 @@ test('LIC01 licencia MIT en el árbol y en los metadatos del proyecto',async()=>
   review('LICENSE',license)
   assert.throws(()=>review('LICENSE','contacto'+'@'+'ejemplo.org'))
 })
+
+test('UPD27A clave pública de Tauri fijada en el cliente y versión firmada obligatoria',async()=>{
+  const path='src-tauri/updater.pub'
+  const {review}=await import('../scripts/review.mjs')
+  const key=readFileSync(path,'utf8').trim()
+  const lines=Buffer.from(key,'base64').toString('utf8').trim().split(/\r?\n/)
+  assert.equal(lines.length,2)
+  assert.match(lines[0],/^untrusted comment: (?:minisign |tauri )?public key[: ]+[\da-f]+$/i)
+  assert.equal(Buffer.from(lines[1],'base64').length,42)
+  assert.doesNotThrow(()=>review(path,key))
+  assert.throws(()=>review(path,key+'A'))
+  assert.throws(()=>review('src-tauri/updater.key',key))
+  const cfg=config('src-tauri/tauri.conf.json').plugins.updater
+  assert.equal(cfg.requireSignedVersion,true)
+  assert.ok(!cfg.allowDowngrades)
+  const main=readFileSync('src-tauri/src/main.rs','utf8')
+  assert.ok(main.includes('include_str!("../updater.pub")'))
+  assert.ok(!main.includes('option_env!("SIGNA_UPDATER_PUBLIC_KEY")'))
+})
+
+test('UPD27C no crear latest.json con cuatro firmas arbitrarias aunque existan cuatro archivos',async()=>{
+  const {mkdtempSync,writeFileSync,existsSync,rmSync}=await import('node:fs')
+  const {tmpdir}=await import('node:os')
+  const {join}=await import('node:path')
+  const {spawnSync}=await import('node:child_process')
+  const dir=mkdtempSync(join(tmpdir(),'signa-manifest-'))
+  try{
+    for(const target of ['windows-x86_64','windows-aarch64','darwin-x86_64','darwin-aarch64']){
+      const name=target+(target.startsWith('windows')?'.exe':'.app.tar.gz')
+      writeFileSync(join(dir,name),'sintético')
+      writeFileSync(join(dir,name+'.sig'),'sin-firma')
+    }
+    const result=spawnSync(process.execPath,['scripts/manifest.mjs',dir],{encoding:'utf8'})
+    assert.notEqual(result.status,0)
+    assert.match(result.stderr,/Firma inválida/)
+    assert.equal(existsSync(join(dir,'latest.json')),false)
+  }finally{rmSync(dir,{recursive:true,force:true})}
+})
+
+test('PRE27 versión inicial del actualizador en todos los metadatos y clave presente',()=>{
+  const version='0.1.1'
+  assert.equal(config('package.json').version,version)
+  assert.equal(config('package-lock.json').version,version)
+  assert.equal(config('package-lock.json').packages[''].version,version)
+  assert.equal(config('src-tauri/tauri.conf.json').version,version)
+  assert.ok(readFileSync('src-tauri/Cargo.toml','utf8').includes('version = "'+version+'"'))
+  assert.match(readFileSync('src-tauri/Cargo.lock','utf8'),/name = "signa-rust"\r?\nversion = "0\.1\.1"/)
+  assert.ok(readFileSync('.github/workflows/preview.yml','utf8').includes('v'+version+'-preview.1'))
+  assert.ok(readFileSync('src-tauri/build.rs','utf8').includes('rerun-if-changed=updater.pub'))
+})
+test('UPD27D la preparación exige el verificador nativo antes de escribir y no admite enlaces',()=>{
+  const src=readFileSync('scripts/manifest.mjs','utf8')
+  assert.match(src,/lstatSync/)
+  assert.match(src,/verify_updates/)
+  assert.ok(src.indexOf('verify_updates')<src.lastIndexOf('writeFileSync('))
+  assert.match(src,/flag:\s*'wx'/)
+  const rust=readFileSync('src-tauri/examples/verify_updates.rs','utf8')
+  assert.match(rust,/\.verify\(/)
+  assert.match(rust,/trusted_comment\(/)
+  assert.ok(rust.indexOf('.verify(')<rust.indexOf('.trusted_comment('))
+})
+
+test('UPD27E firma local aislada de cuatro paquetes y sin sobrescrituras',async()=>{
+  const {signUpdates}=await import('../scripts/sign-updates.mjs')
+  const {mkdtempSync,writeFileSync,rmSync}=await import('node:fs')
+  const {tmpdir}=await import('node:os')
+  const {join}=await import('node:path')
+  const dir=mkdtempSync(join(tmpdir(),'signa-release-'))
+  try{
+    const key=join(dir,'test.key')
+    writeFileSync(key+'.pub',readFileSync('src-tauri/updater.pub'))
+    const calls=[]
+    const run=args=>calls.push(args)
+    assert.throws(()=>signUpdates(dir,key,run))
+    assert.equal(calls.length,0)
+    const names=['windows-x86_64.exe','windows-aarch64.exe','darwin-x86_64.app.tar.gz','darwin-aarch64.app.tar.gz']
+    for(const name of names)writeFileSync(join(dir,name),'prueba')
+    assert.throws(()=>signUpdates(dir,key,()=>{throw Error('cancelar')}),/cancelar/)
+    signUpdates(dir,key,run)
+    assert.equal(calls.length,5)
+    for(const args of calls.slice(0,4)){
+      assert.ok(args.includes('--private-key-path')&&args.includes(key))
+      assert.ok(!args.includes('--password'))
+      assert.equal(args[args.indexOf('--app-version')+1],config('src-tauri/tauri.conf.json').version)
+    }
+    assert.equal(calls[4][0],'scripts/manifest.mjs')
+    writeFileSync(join(dir,names[3]+'.sig'),'anterior')
+    assert.throws(()=>signUpdates(dir,key,run))
+    assert.equal(calls.length,5)
+    rmSync(join(dir,names[3]+'.sig'))
+    writeFileSync(key+'.pub','otra')
+    assert.throws(()=>signUpdates(dir,key,run))
+    assert.equal(calls.length,5)
+  }finally{rmSync(dir,{recursive:true,force:true})}
+})

@@ -124,5 +124,6 @@ Actualizada: 2026-12-22. Fuente: [BASELINE_REQUISITOS.md](BASELINE_REQUISITOS.md
 | SIGNA-CHG-0023 | LIC01 · licencia MIT | [Registro](changes/SIGNA-CHG-0023.md) · metadatos, aviso y filtro · 113 casos del cliente y 23 de Rust | COMPLETADO local |
 | SIGNA-CHG-0024 | RF-011 · PRE01–03 · preliminar sin firma | [Registro](changes/SIGNA-CHG-0024.md) · 115 pruebas de cliente | EN_VALIDACION · requiere evidencia de Actions y Releases |
 | SIGNA-CHG-0025 | MAC01, MAIN01 · alias de ruta e integración en main | [Registro](changes/SIGNA-CHG-0025.md) · 115 pruebas de cliente y 23 de Rust locales | EN_VALIDACION · ver ejecución de main |
+| SIGNA-CHG-0027 | RF-011 · UPD27A–E, PRE27 · clave pública y verificación de paquetes | [Registro](changes/SIGNA-CHG-0027.md) · 121 pruebas de cliente y 25 de Rust | EN_VALIDACION · actualización real pendiente |
 
 Resultados y límites de la iteración en [EVIDENCIA.md](EVIDENCIA.md). Los casos históricos mantienen el estado inicial hasta acreditar el criterio completo.

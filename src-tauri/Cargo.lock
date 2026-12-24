@@ -3165,9 +3165,11 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "signa-rust"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
+ "base64 0.23.1",
  "chrono",
+ "minisign-verify",
  "rusqlite",
  "serde",
  "serde_json",

@@ -179,3 +179,7 @@ Los cambios 0010–0012 mantienen el trabajo y las pruebas en el equipo. Esperar
 ## 21. Entrega en la rama principal
 
 [SIGNA-CHG-0025](changes/SIGNA-CHG-0025.md) dirige la entrega autorizada a main y verifica por separado la carpeta que se eligió para respaldos y su ruta física en el proceso de prueba. No se autorizan publicaciones recurrentes en cada commit.
+
+## 22. Cliente preparado para actualizaciones
+
+[SIGNA-CHG-0027](changes/SIGNA-CHG-0027.md) incorpora únicamente la clave pública del titular en la compilación 0.1.1 y exige firma y versión para cada paquete. La primera instalación de esta revisión es manual. La autorización de publicación se limita a v0.1.1-preview.1. Revisar el [procedimiento de entrega](ENTREGA.md) antes de una versión estable.

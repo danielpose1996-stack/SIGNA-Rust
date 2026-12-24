@@ -451,6 +451,7 @@ export class App implements OnInit {
     if(result.pending)this.schedule()
   })}
   update(){return this.run(async()=>{
+    this.nextVersion.set('')
     if(this.changed)throw Error('Hay cambios pendientes. Revisa el indicador de guardado.')
     try {
       const result=await upgrade(await invoke<boolean>('updates_enabled'),check,async(version:string)=>{
@@ -461,7 +462,11 @@ export class App implements OnInit {
       },relaunch)
       const messages:Record<string,string>={disabled:'Canal sin clave pública configurada.',current:'No hay una versión estable posterior.',cancelled:'Actualización cancelada.',installed:'Instalación iniciada.'}
       this.message.set(messages[result])
-    }catch{this.message.set('No se pudo actualizar. Revisa la red, el respaldo, la firma y los permisos antes de reintentar.')}
+      }catch{
+        this.message.set(this.nextVersion()
+          ? 'No se pudo instalar la actualización. Revisa la red, el respaldo, la firma y los permisos.'
+          : 'No se pudo consultar el canal estable. Comprueba la conexión o vuelve a intentarlo cuando haya una versión publicada.')
+      }
   })}
   newTerm(){return this.run(async()=>{
     const item:Term={id:uid(),year:this.year,half:this.half}

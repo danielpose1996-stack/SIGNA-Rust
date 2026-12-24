@@ -1279,3 +1279,19 @@ test('AVA01 cuatro perfiles locales, traducción de símbolos, cancelación y pe
     assert.equal(app.data.settings.icon,item.id)
   }
 })
+
+test('UPD27B un reintento sin red limpia la versión anterior y no instala',async()=>{
+  const {upgrade}=await import('../src/update.mjs')
+  let restarts=0,calls=0
+  const {app}=controller({upgrade,ask:async()=>false,relaunch:()=>restarts++,check:async()=>{
+    if(calls++)throw Error('red')
+    return {version:'0.2.0',currentVersion:'0.1.0'}
+  }})
+  await app.reload()
+  await app.update()
+  assert.equal(app.nextVersion(),'0.2.0')
+  await app.update()
+  assert.equal(app.nextVersion(),'')
+  assert.match(app.message(),/conexión|red/i)
+  assert.equal(restarts,0)
+})

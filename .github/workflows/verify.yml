@@ -47,6 +47,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: cargo test --manifest-path src-tauri/Cargo.toml --locked --all-features
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --locked --example verify_updates
       - run: cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets --all-features -- -D warnings
       - run: npm run tauri -- build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
       - if: inputs.preview == true

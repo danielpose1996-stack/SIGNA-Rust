@@ -8,11 +8,13 @@
 
 Código de revisión para Windows 11 y macOS, con objetivos x64 y ARM64. Los paquetes de instalación previstos son EXE por usuario y DMG. Consulta la [matriz por plataforma](docs/sdd/COMPATIBILIDAD_RELEASES.md) antes de considerar una configuración compatible. La compilación por sí sola no demuestra que un instalador funcione en un dispositivo.
 
-La revisión 0022 carece de certificados de distribución y de canal de actualización activo. Para uso normal espera paquetes estables verificados de [Releases](https://github.com/danielpose1996-stack/SIGNA-Rust/releases). Para el usuario final no se prevé instalar herramientas de desarrollo. Un commit no entrega una actualización.
+La [versión de evaluación 0.1.1](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/tag/v0.1.1-preview.1) incluye **Buscar actualizaciones**. Para pasar de la preliminar 0.1.0 a esta, respalda el catálogo, cierra SIGNA e instala manualmente el paquete correspondiente una vez. Conserva tus respaldos. No necesitas Node ni Rust para usar el instalador.
 
 ### Instaladores de evaluación
 
-La [entrega 0024](docs/sdd/changes/SIGNA-CHG-0024.md) permite una excepción para **v0.1.0-preview.1**. Solo si la matriz completa pasa y aparece en Releases, habrá paquetes para pruebas con datos ficticios, **sin firma de editor, notarización ni actualizaciones automáticas**. El sistema o las políticas de tu equipo pueden impedir la instalación. Si no puedes verificar el origen, detente. No desactives las protecciones.
+Los paquetes de **v0.1.1-preview.1** son de prueba con datos ficticios. No cuentan con firma de editor ni notarización. Windows o macOS pueden impedir su instalación. Respeta las políticas del equipo. La [entrega 0027](docs/sdd/changes/SIGNA-CHG-0027.md) incluye la clave pública de verificación de actualizaciones.
+
+Desde el menú lateral, selecciona **Buscar actualizaciones**. El canal requiere internet y una versión estable superior a 0.1.1 con manifiesto firmado por paquete. Si aún no hay una entrega estable, la consulta puede indicar que el canal no está disponible. Al detectar una nueva versión, SIGNA te pedirá confirmación. Los commits y las preliminares quedan fuera del canal. Consulta el [procedimiento de firma y publicación](docs/sdd/ENTREGA.md).
 
 | Equipo | Archivo previsto |
 |---|---|

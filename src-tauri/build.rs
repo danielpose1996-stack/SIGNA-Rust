@@ -1,4 +1,4 @@
 fn main() {
-    println!("cargo:rerun-if-env-changed=SIGNA_UPDATER_PUBLIC_KEY");
+    println!("cargo:rerun-if-changed=updater.pub");
     tauri_build::build()
 }

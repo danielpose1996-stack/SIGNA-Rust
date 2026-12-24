@@ -29,7 +29,13 @@ const patterns=[
 ]
 
 export function review(path,bytes,mode='100644') {
-  const allowed=/^(?:(?:docs\/sdd\/(?:changes\/)?[\w-]+\.md)|(?:(?:AGENTS|README)\.md)|\.gitignore|\.github\/workflows\/(?:verify|preview)\.yml|(?:package(?:-lock)?|tsconfig|angular)\.json|(?:scripts|tests)\/[\w.-]+\.(?:mjs|ps1)|src\/[\w.-]+\.(?:ts|mjs|css|html)|src-tauri\/(?:Cargo\.(?:toml|lock)|build\.rs|tauri\.conf\.json|release\.json|installer\/hooks\.nsh|capabilities\/main\.json|(?:src|tests)\/[\w-]+\.(?:rs|sql)))$/
+  if(path==='src-tauri/updater.pub'){
+    if(mode!=='100644'||createHash('sha256').update(bytes).digest('hex')!=='14a66d67e9197ba42986eecc5aaf6be541f0da2e8cfa04e12d462b9003b0aa7b'){
+      throw Error('Clave pública inesperada')
+    }
+    return
+  }
+  const allowed=/^(?:(?:docs\/sdd\/(?:changes\/)?[\w-]+\.md)|(?:(?:AGENTS|README)\.md)|\.gitignore|\.github\/workflows\/(?:verify|preview)\.yml|(?:package(?:-lock)?|tsconfig|angular)\.json|(?:scripts|tests)\/[\w.-]+\.(?:mjs|ps1)|src\/[\w.-]+\.(?:ts|mjs|css|html)|src-tauri\/(?:Cargo\.(?:toml|lock)|build\.rs|tauri\.conf\.json|release\.json|installer\/hooks\.nsh|examples\/verify_updates\.rs|capabilities\/main\.json|(?:src|tests)\/[\w-]+\.(?:rs|sql)))$/
   if((!icons.has(path) && !allowed.test(path) && path!=='Iniciar-SIGNA.cmd' && path!=='LICENSE') || path.includes('.local.')) throw Error('Ruta fuera de revisión: '+path)
   if(mode!=='100644') throw Error('Modo inesperado: '+path)
   if(icons.has(path)){

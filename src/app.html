@@ -618,7 +618,8 @@
       <p>Versiones estables del repositorio oficial</p>
       <div class="fields"><article>Versión actual<h3>{{version() || '…'}}</h3></article>
         <article>Nueva versión<h3>{{nextVersion() || '—'}}</h3></article></div>
-      <p>El catálogo, las preferencias y las copias se guardan fuera del instalador. La búsqueda requiere conexión y un canal de actualización configurado.</p>
+      <p>La búsqueda requiere conexión. SIGNA te pedirá confirmación y verificará la firma antes de instalar una versión estable más reciente. Las versiones preliminares no se instalan por este canal.</p>
+      <p>El catálogo, las preferencias y los respaldos se guardan fuera del instalador.</p>
       <div class="end"><button (click)="closePanel()">Cerrar</button><button class="primary" (click)="update()"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-refresh"/></svg>Buscar actualizaciones</button></div>
     }
     @if(selected;as c){

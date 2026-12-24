@@ -1,6 +1,6 @@
 [package]
 name = "signa-rust"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 publish = false
 license = "MIT"
@@ -23,4 +23,6 @@ chrono = "0.4"
 custom-protocol = ["tauri/custom-protocol"]
 
 [dev-dependencies]
+base64 = "=0.23.1"
+minisign-verify = "=0.3.2"
 tempfile = "3"

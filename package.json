@@ -1,6 +1,6 @@
 {
   "name": "signa-rust",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -14,6 +14,7 @@
     "icons": "node scripts/icon.mjs",
     "typecheck": "tsc --noEmit",
     "tauri": "tauri",
+    "sign:updates": "node scripts/sign-updates.mjs",
     "manifest": "node scripts/manifest.mjs"
   },
   "dependencies": {
