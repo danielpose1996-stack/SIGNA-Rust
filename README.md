@@ -1,29 +1,31 @@
-<img src="src-tauri/icons/128x128.png" alt="Emblema de SIGNA" width="80">
+<img src="src-tauri/icons/128x128.png" align="right" width="88" alt="Emblema de SIGNA">
 
-# SIGNA-Rust
+# SIGNA · Notas y asistencias
+
+**Sistema Integral de Gestión de Notas y Asistencias** para docentes. Organiza el semestre, registra las notas y la asistencia de cada grupo y detecta a tiempo quién necesita apoyo. Los datos académicos se guardan en tu equipo.
 
 ## [Descargar SIGNA para Windows y Mac](https://github.com/danielpose1996-stack/SIGNA-Rust/releases)
 
-**Sistema Integral de Gestión de Notas y Asistencias** para docentes. Gestiona tus materias, notas y asistencias desde tu equipo.
-
-**Versión preliminar [v0.1.1-preview.1](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/tag/v0.1.1-preview.1)** · Usa datos ficticios. Los instaladores aún no cuentan con firma de editor ni notarización. Windows o macOS pueden bloquearlos.
-
-Elige tu equipo en la tabla para descargar directamente el instalador. También puedes abrir [Releases](https://github.com/danielpose1996-stack/SIGNA-Rust/releases) y desplegar **Assets** debajo de la versión.
+**[0.1.1 preliminar](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/tag/v0.1.1-preview.1)** · Prueba con datos ficticios. Los instaladores carecen de certificado de editor y notarización. Windows o macOS pueden mostrar una advertencia o bloquear la instalación.
 
 | Tu equipo | Descarga directa |
 |---|---|
-| Windows 11 con procesador Intel o AMD | [Descargar para Windows x64 (.exe)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.1-preview.1/SIGNA-windows-x64.exe) |
-| Windows 11 con procesador ARM | [Descargar para Windows ARM64 (.exe)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.1-preview.1/SIGNA-windows-arm64.exe) |
-| Mac con chip de Apple (serie M) | [Descargar para Mac Apple Silicon (.dmg)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.1-preview.1/SIGNA-macos-arm64.dmg) |
-| Mac con procesador Intel | [Descargar para Mac Intel (.dmg)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.1-preview.1/SIGNA-macos-x64.dmg) |
+| Windows 11 · Intel o AMD | [**Descargar Windows x64** (.exe)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.1-preview.1/SIGNA-windows-x64.exe) |
+| Windows 11 · procesador ARM | [**Descargar Windows ARM64** (.exe)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.1-preview.1/SIGNA-windows-arm64.exe) |
+| Mac · chip de Apple (serie M) | [**Descargar Mac Apple Silicon** (.dmg)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.1-preview.1/SIGNA-macos-arm64.dmg) |
+| Mac · procesador Intel | [**Descargar Mac Intel** (.dmg)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.1-preview.1/SIGNA-macos-x64.dmg) |
 
-[Requisitos e instalación](docs/sdd/ENTREGA.md) · [Sumas de verificación SHA-256](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.1-preview.1/SHA256SUMS.txt) · [Compatibilidad por equipo](docs/sdd/COMPATIBILIDAD_RELEASES.md)
+**¿Cuál elijo?** En Windows abre **Configuración → Sistema → Información → Tipo de sistema**. En Mac abre el **menú Apple → Acerca de esta Mac** y revisa el chip o procesador.
 
-## Instalación y actualizaciones
+**Requisitos mínimos previstos** · Windows 11 25H2 para Home o Pro, 24H2 para Enterprise o Education, o macOS 15. El instalador de Windows incluye WebView2 para poder instalarlo sin conexión. Consulta la [compatibilidad por equipo](docs/sdd/COMPATIBILIDAD_RELEASES.md) y la [guía de instalación](docs/sdd/ENTREGA.md).
 
-Si usas la preliminar 0.1.0, respalda el catálogo, cierra SIGNA e instala manualmente la versión 0.1.1 una vez. No necesitas Node ni Rust para usar el instalador.
+[Sumas de verificación SHA-256](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.1-preview.1/SHA256SUMS.txt) · [Todas las versiones y archivos (Assets)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases)
 
-Después, selecciona **Buscar actualizaciones** en el menú lateral. SIGNA requiere internet y una versión estable superior a 0.1.1 con paquetes firmados. Hasta que se publique la primera estable, el canal puede aparecer como no disponible. SIGNA pedirá confirmación antes de instalar.
+## Instalar o actualizar
+
+- **Primera instalación.** Abre el archivo `.exe` en Windows. En Mac, abre el `.dmg` y arrastra SIGNA a Aplicaciones. No necesitas instalar Node ni Rust.
+- **Si ya tienes 0.1.1**, abre **Buscar actualizaciones** desde el menú lateral. Hasta que se publique la primera versión estable firmada, el canal puede aparecer como no disponible. La consulta requiere internet.
+- **Si tienes 0.1.0**, crea un respaldo, cierra SIGNA e instala la versión de la tabla una vez para habilitar el actualizador.
 
 <details>
 <summary>Cómo verificar el archivo descargado</summary>
@@ -37,17 +39,22 @@ La suma comprueba la integridad de la descarga. La identidad del editor requiere
 
 </details>
 
-## Primer recorrido con datos ficticios
+## Qué puedes hacer con SIGNA
 
-1. En **Mis Materias**, crea un semestre y una materia. Ábrela y agrega una lista de prueba o revisa la vista previa de la importación de Excel.
-2. Configura los cortes y las actividades. Registra notas y asistencias, consulta el consolidado y revisa las alertas. Los reportes se preparan para impresión.
-3. En **Docente**, selecciona Birrete, Lectura, Escudo o Verificado y guarda la apariencia. Cancelar conserva el perfil anterior. El emblema de la aplicación permanece fijo.
-4. En **Respaldos**, selecciona una carpeta privada. Los nuevos archivos de respaldo locales no están cifrados. No guardes listas, copias, bases de datos, reportes ni credenciales dentro del repositorio.
+| En tu trabajo docente | En SIGNA |
+|---|---|
+| Preparar un curso | Crea semestres y materias. Agrega estudiantes o importa una lista de Excel y revisa la vista previa. |
+| Calificar por cortes | Define el peso de las actividades, distribúyelo entre subactividades y consulta la nota original junto con sus bonificaciones. |
+| Pasar lista | Registra presentes, ausencias, justificaciones y tardanzas por semana. Si calificas la asistencia, puedes darle un porcentaje del corte. |
+| Identificar a quién apoyar | Consulta la nota consolidada, la mínima necesaria y las alertas tempranas. Los cortes sin evaluar no se cuentan como ceros para las alertas. |
+| Entregar resultados | Prepara reportes de notas y asistencia para imprimir o guardar en PDF. |
+| Conservar tu trabajo | Elige una carpeta privada en **Respaldos**. SIGNA conserva las cinco copias automáticas más recientes y mantiene las manuales por separado. |
 
+**Para empezar**, abre **Mis Materias**, crea un semestre y una materia de prueba. En **Notas y Asistencias**, configura el primer corte y registra una nota. Vuelve a **Inicio** para ver el promedio del grupo.
 
-**Esta revisión no está aprobada para datos reales ni para distribución.** Se trabaja sobre un proyecto independiente del SIGNA original. El catálogo nuevo no migra automáticamente archivos históricos.
+Las copias nuevas se guardan sin cifrar. Protege la carpeta de respaldos y evita compartir listas o reportes en GitHub. SIGNA-Rust es un proyecto independiente y no importa automáticamente el catálogo del SIGNA original.
 
-## Mapa de trabajo
+## Documentación del proyecto
 
 - [SDD maestro](docs/sdd/MASTER_SDD.md), [línea base](docs/sdd/BASELINE_REQUISITOS.md) y [trazabilidad](docs/sdd/TRACEABILITY.md).
 - [Importación UNIPAZ](docs/sdd/changes/SIGNA-CHG-0005.md), [Tauri](docs/sdd/changes/SIGNA-CHG-0006.md), [paridad y persistencia](docs/sdd/changes/SIGNA-CHG-0007.md).

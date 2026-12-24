@@ -195,3 +195,7 @@ Los cambios 0010–0012 mantienen el trabajo y las pruebas en el equipo. Esperar
 ## 25. Estilos del cliente y entrega 0.1.2
 
 [SIGNA-CHG-0030](changes/SIGNA-CHG-0030.md) exige que Angular utilice la autorización dinámica de estilos de Tauri para conservar la distribución del editor en producción. [SIGNA-CHG-0031](changes/SIGNA-CHG-0031.md) separa la compilación de los cuatro destinos de la firma local y de la promoción de los paquetes verificados a Latest. La excepción a los certificados de plataforma aplica solo a esta entrega.
+
+## 26. Portada del repositorio
+
+[SIGNA-CHG-0032](changes/SIGNA-CHG-0032.md) orienta la portada al docente. La tabla de descarga debe corresponder con la versión disponible. Indicar cómo elegir el procesador, los requisitos, el recorrido de instalación y las tareas académicas antes de las instrucciones de desarrollo.
