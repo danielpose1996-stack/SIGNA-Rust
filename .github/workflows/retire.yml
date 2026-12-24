@@ -1,0 +1,43 @@
+name: Conservar solo la entrega publicada 0.1.2
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  archive:
+    if: github.repository == 'danielpose1996-stack/SIGNA-Rust' && github.event.before == 'e09d43a06822a4fb2ffa87dcc894551dbe8d3f22'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test --test-name-pattern=REL33 tests/icons.test.mjs
+      - name: Verificar la ruta pública y retirar únicamente las dos preliminares identificadas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 4 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/latest.json" -o "$RUNNER_TEMP/latest.json"
+          echo "5b0937394e13080d236ce3e52702a95a2c2ba7f1cd442376d471bb23056df7fe  $RUNNER_TEMP/latest.json" | sha256sum -c -
+          node --input-type=module <<'NODE'
+          import {execFileSync} from 'node:child_process'
+          import {readFileSync} from 'node:fs'
+          import {retirePlan} from './scripts/only-012.mjs'
+          const root='repos/danielpose1996-stack/SIGNA-Rust/'
+          const api=path=>JSON.parse(execFileSync('gh',['api',root+path],{encoding:'utf8'}))
+          function pendientes(){
+            if(api('branches/main').commit.sha!==process.env.GITHUB_SHA)throw Error('Cambió la portada publicada')
+            return retirePlan(api('releases/latest'),api('releases?per_page=100'),readFileSync('README.md','utf8'),'5b0937394e13080d236ce3e52702a95a2c2ba7f1cd442376d471bb23056df7fe')
+          }
+          for(const id of pendientes()){
+            if(!pendientes().includes(id))throw Error('Cambio en la publicación')
+            execFileSync('gh',['api','--method','DELETE',root+`releases/${id}`],{stdio:'inherit'})
+          }
+          if(pendientes().length)throw Error('Quedan preliminares')
+          NODE

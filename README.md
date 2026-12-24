@@ -6,25 +6,27 @@
 
 ## [Descargar SIGNA para Windows y Mac](https://github.com/danielpose1996-stack/SIGNA-Rust/releases)
 
-**[0.1.1 preliminar](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/tag/v0.1.1-preview.1)** · Prueba con datos ficticios. Los instaladores carecen de certificado de editor y notarización. Windows o macOS pueden mostrar una advertencia o bloquear la instalación.
+**[0.1.2 · Versión ligera](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/tag/v0.1.2)** · Prueba con datos ficticios. Los instaladores carecen de certificado de editor y notarización. Windows o macOS pueden mostrar una advertencia o bloquear la instalación.
 
-| Tu equipo | Descarga directa |
-|---|---|
-| Windows 11 · Intel o AMD | [**Descargar Windows x64** (.exe)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.1-preview.1/SIGNA-windows-x64.exe) |
-| Windows 11 · procesador ARM | [**Descargar Windows ARM64** (.exe)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.1-preview.1/SIGNA-windows-arm64.exe) |
-| Mac · chip de Apple (serie M) | [**Descargar Mac Apple Silicon** (.dmg)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.1-preview.1/SIGNA-macos-arm64.dmg) |
-| Mac · procesador Intel | [**Descargar Mac Intel** (.dmg)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.1-preview.1/SIGNA-macos-x64.dmg) |
+| Tu equipo | Descarga directa | Tamaño |
+|---|---|---|
+| Windows 11 · Intel o AMD | [**Descargar Windows x64** (.exe)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.2/windows-x86_64.exe) | 3,74 MB |
+| Windows 11 · procesador ARM | [**Descargar Windows ARM64** (.exe)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.2/windows-aarch64.exe) | 3,39 MB |
+| Mac · chip de Apple (serie M) | [**Descargar Mac Apple Silicon** (.dmg)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.2/SIGNA-macos-arm64.dmg) | 7,37 MB |
+| Mac · procesador Intel | [**Descargar Mac Intel** (.dmg)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.2/SIGNA-macos-x64.dmg) | 7,50 MB |
 
 **¿Cuál elijo?** En Windows abre **Configuración → Sistema → Información → Tipo de sistema**. En Mac abre el **menú Apple → Acerca de esta Mac** y revisa el chip o procesador.
 
-**Requisitos mínimos previstos** · Windows 11 25H2 para Home o Pro, 24H2 para Enterprise o Education, o macOS 15. El instalador de Windows incluye WebView2 para poder instalarlo sin conexión. Consulta la [compatibilidad por equipo](docs/sdd/COMPATIBILIDAD_RELEASES.md) y la [guía de instalación](docs/sdd/ENTREGA.md).
+**Requisitos mínimos previstos** · Windows 11 25H2 para Home o Pro, 24H2 para Enterprise o Education, o macOS 15. El instalador ligero usa WebView2 de Windows. Si falta, necesita internet para descargarlo. Tras la instalación, las tareas académicas y los respaldos funcionan sin conexión. Consulta la [compatibilidad por equipo](docs/sdd/COMPATIBILIDAD_RELEASES.md) y la [guía de instalación](docs/sdd/ENTREGA.md).
 
-[Sumas de verificación SHA-256](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.1-preview.1/SHA256SUMS.txt) · [Todas las versiones y archivos (Assets)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases)
+[Sumas de verificación SHA-256](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.2/SHA256SUMS.txt) · [Todas las versiones y archivos (Assets)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases)
+
+**Novedades de la 0.1.2** · Se corrigió el diseño de Actividades y porcentajes en la aplicación instalada. Consulta la [comparación del tamaño de los instaladores](docs/sdd/changes/SIGNA-CHG-0034.md).
 
 ## Instalar o actualizar
 
 - **Primera instalación.** Abre el archivo `.exe` en Windows. En Mac, abre el `.dmg` y arrastra SIGNA a Aplicaciones. No necesitas instalar Node ni Rust.
-- **Si ya tienes 0.1.1**, abre **Buscar actualizaciones** desde el menú lateral. Hasta que se publique la primera versión estable firmada, el canal puede aparecer como no disponible. La consulta requiere internet.
+- **Si ya tienes 0.1.1**, crea un respaldo. Con internet, selecciona **Buscar actualizaciones** en el menú lateral y confirma la instalación de 0.1.2 sin desinstalar SIGNA. La aplicación verifica la firma de Tauri antes de instalar.
 - **Si tienes 0.1.0**, crea un respaldo, cierra SIGNA e instala la versión de la tabla una vez para habilitar el actualizador.
 
 <details>
@@ -32,7 +34,7 @@
 
 Compara el resultado con la fila de tu archivo en `SHA256SUMS.txt`. Sustituye el nombre de ejemplo por el del archivo que descargaste.
 
-- En PowerShell usa `Get-FileHash -Algorithm SHA256 .\SIGNA-windows-x64.exe`.
+- En PowerShell usa `Get-FileHash -Algorithm SHA256 .\windows-x86_64.exe`.
 - En macOS usa `shasum -a 256 SIGNA-macos-arm64.dmg`.
 
 La suma comprueba la integridad de la descarga. La identidad del editor requiere una firma de distribución.

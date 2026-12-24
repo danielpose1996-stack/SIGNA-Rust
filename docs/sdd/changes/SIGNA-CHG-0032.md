@@ -15,3 +15,7 @@ Riesgo principal — enviar al docente a una descarga inexistente o equivocada. 
 Antes de la edición faltaban la orientación para identificar el equipo, los mínimos y el resumen de tareas. Se verificaron en el Markdown el primer enlace a Releases, los dos EXE, los dos DMG y SHA256SUMS.txt de v0.1.1-preview.1 frente al inventario publicado, la vigencia de rutas locales, el recorrido docente y los tres casos de instalación. Pasaron las 36 pruebas de `node.exe --test tests/client.test.mjs tests/desktop.test.mjs`. La promoción debe conservar los enlaces anteriores hasta confirmar la nueva entrega.
 
 Consulta sobre tamaño. El instalador de Windows incorpora WebView2 en modo offlineInstaller. Los artefactos x64 y ARM64 de la preliminar ocupan 303 547 614 y 258 480 480 bytes. La carpeta web optimizada de la 0.1.2 local sumó 568 494 bytes. El archivo específico mencionado por el usuario no se identificó. Se explica el motivo en la portada y se mantiene el modo de instalación sin conexión. No cambia el empaquetado.
+
+## DOC32C · Versión 0.1.2
+
+Verificada la publicación, se actualizan los cuatro enlaces directos y SHA256SUMS.txt contra el inventario de GitHub. El README indica los tamaños medidos, el cambio de instalación de WebView2 y la actualización interna de 0.1.1.

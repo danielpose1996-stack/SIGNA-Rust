@@ -128,9 +128,9 @@ Actualizada: 2026-12-22. Fuente: [BASELINE_REQUISITOS.md](BASELINE_REQUISITOS.md
 | SIGNA-CHG-0028 | RF-011 · REL28A–C · promoción de versiones firmadas | [Registro](changes/SIGNA-CHG-0028.md) · política de entrega | ESPECIFICADO · publicación estable pendiente |
 | SIGNA-CHG-0029 | RF-011 · DOC29A–C · enlace inicial y descargas por equipo | [Registro](changes/SIGNA-CHG-0029.md) · enlaces y regresión de documentación | VALIDADO localmente |
 | SIGNA-CHG-0030 | RF-006 · UI30A · estilos en el editor empaquetado | [Registro](changes/SIGNA-CHG-0030.md) · Angular y WebView2 | VALIDADO localmente con datos sintéticos |
-| SIGNA-CHG-0031 | RF-011 · REL31A–C · versión 0.1.2 | [Registro](changes/SIGNA-CHG-0031.md) · preparación y firma separadas | EN_VALIDACION · firma y promoción pendientes |
-| SIGNA-CHG-0032 | RF-011 · DOC32A–C · portada para docentes | [Registro](changes/SIGNA-CHG-0032.md) · inventario público, enlaces y requisitos | VALIDADO para la preliminar · revisar al promover |
-| SIGNA-CHG-0033 | RF-011 · REL33A–C · mantener una sola entrega | [Registro](changes/SIGNA-CHG-0033.md) · control de inventarios | EN_VALIDACION · depende de la promoción |
-| SIGNA-CHG-0034 | RF-011 · SIZE34A–C · instaladores ligeros | [Registro](changes/SIGNA-CHG-0034.md) · WebView2 y perfiles de producción | EN_VALIDACION · medir paquetes y comprobar instalación |
+| SIGNA-CHG-0031 | RF-011 · REL31A–C · versión 0.1.2 | [Registro](changes/SIGNA-CHG-0031.md) · preparación y firma separadas | PUBLICADA · 0.1.2 validada en el canal, prueba en equipo pendiente |
+| SIGNA-CHG-0032 | RF-011 · DOC32A–C · portada para docentes | [Registro](changes/SIGNA-CHG-0032.md) · inventario público, enlaces y requisitos | VALIDADO · enlaces a v0.1.2 |
+| SIGNA-CHG-0033 | RF-011 · REL33A–C · mantener una sola entrega | [Registro](changes/SIGNA-CHG-0033.md) · control de inventarios | [Verificación tras la publicación](https://github.com/danielpose1996-stack/SIGNA-Rust/actions/workflows/retire.yml) · exige una sola entrega |
+| SIGNA-CHG-0034 | RF-011 · SIZE34A–C · instaladores ligeros | [Registro](changes/SIGNA-CHG-0034.md) · WebView2 y perfiles de producción | PUBLICADA · pesos medidos, instalación manual pendiente |
 
 Resultados y límites de la iteración en [EVIDENCIA.md](EVIDENCIA.md). Los casos históricos mantienen el estado inicial hasta acreditar el criterio completo.

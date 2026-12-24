@@ -13,3 +13,7 @@ Pruebas previstas. Usar inventarios sintéticos con un candidato incompleto, otr
 ## G2–G4 · Comprobaciones previas
 
 `node.exe --test --test-name-pattern=REL33 tests/icons.test.mjs` falló antes de existir el control de inventario y pasó al añadir scripts/only-012.mjs. Se rechazan versiones incorrectas, un borrador, archivos ausentes o vacíos, manifiesto distinto, identidad cambiada y portada anterior. Se permite retirar únicamente las dos publicaciones públicas de evaluación identificadas. Sin ejecutar borrados durante las pruebas.
+
+## G5 · Preparación de la retirada
+
+Con el inventario real, retirePlan rechazó la portada antigua. Al apuntar las cinco descargas a v0.1.2 devolvió únicamente los dos identificadores permitidos. El flujo retire.yml comprueba la huella de latest.json servido públicamente, la revisión de main, la portada y las publicaciones restantes antes de cada retirada y después. La operación finaliza únicamente si la lista ya no contiene preliminares. Las etiquetas Git quedan fuera de la operación.

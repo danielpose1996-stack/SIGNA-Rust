@@ -31,3 +31,7 @@ El asistente local rechazó seis casos sintéticos de ZIP inválido y extrajo el
 ## G5 · Verificación local de la entrega ligera
 
 Tras la optimización 0034, solo se promueve la revisión 7b648f33df08f399905dc4e1897d207f1c5468ae. El titular firmó en su equipo los cuatro paquetes de actualización. Se contrastaron los seis SHA-256 con la salida de Actions y se ejecutó el verificador Rust con el manifiesto local y los cuatro paquetes. Pasaron firma, versión 0.1.2 y canales de descarga. El flujo promote.yml comprueba de nuevo la huella del ZIP, la revisión, el manifiesto y las cuatro firmas antes de crear un borrador. Solo puede promoverlo tras comparar las sumas de todos los archivos. El manifiesto del actualizador contiene firmas públicas, sin claves privadas ni credenciales. Se probó primero el rechazo de los nombres de flujos nuevos y luego su admisión explícita, sin admitir nombres alternos.
+
+## Publicación
+
+La [ejecución de entrega](https://github.com/danielpose1996-stack/SIGNA-Rust/actions/runs/51523857447) validó de nuevo las firmas, comparó las huellas de los 12 archivos del borrador y publicó [v0.1.2](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/tag/v0.1.2). La respuesta de releases/latest/download/latest.json coincidió byte a byte con el manifiesto validado. GitHub informó Latest, sin estado de borrador o preliminar. El cambio de versión en un equipo real sigue pendiente de comprobación.
