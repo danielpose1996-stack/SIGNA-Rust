@@ -202,3 +202,10 @@ test('REL33 solo retirar preliminares identificadas tras verificar Latest y port
   assert.throws(()=>check(latest,prior,readme.replace('windows-x86_64.exe','anterior.exe')))
   assert.throws(()=>check(latest,prior,readme+'\n[anterior](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.1-preview.1/old.exe)'))
 })
+
+test('REL31 y REL33 la revisión admite solo los dos flujos adicionales previstos',()=>{
+  for(const name of ['promote','retire']){
+    assert.doesNotThrow(()=>review('.github/workflows/'+name+'.yml','name: control'))
+    assert.throws(()=>review('.github/workflows/'+name+'-extra.yml','name: control'))
+  }
+})

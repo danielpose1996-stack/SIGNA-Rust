@@ -1,0 +1,84 @@
+name: Publicar SIGNA 0.1.2 firmada
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'danielpose1996-stack/SIGNA-Rust' && github.event.before == '7b648f33df08f399905dc4e1897d207f1c5468ae'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7b648f33df08f399905dc4e1897d207f1c5468ae
+          persist-credentials: false
+      - name: Comprobar la compilación de los cuatro destinos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY/actions"
+          gh api "$api/runs/51519343334" | jq -e '.head_sha == "7b648f33df08f399905dc4e1897d207f1c5468ae" and .conclusion == "success"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17742252495/zip" > signed-input.zip
+          echo 'd87ca5f7c1fe2209f2dea5b0c6ae0b06dbe73901cc2883a02db0dbd08d92ef5e  signed-input.zip' | sha256sum -c -
+          unzip -q signed-input.zip -d files
+          test "$(find files -mindepth 1 | wc -l)" -eq 6
+      - name: Validar firmas de Tauri y versiones con el verificador del cliente
+        run: |
+          set -euo pipefail
+          echo 'ewogICJ2ZXJzaW9uIjogIjAuMS4yIiwKICAicGxhdGZvcm1zIjogewogICAgIndpbmRvd3MteDg2XzY0IjogewogICAgICAidXJsIjogImh0dHBzOi8vZ2l0aHViLmNvbS9kYW5pZWxwb3NlMTk5Ni1zdGFjay9TSUdOQS1SdXN0L3JlbGVhc2VzL2Rvd25sb2FkL3YwLjEuMi93aW5kb3dzLXg4Nl82NC5leGUiLAogICAgICAic2lnbmF0dXJlIjogImRXNTBjblZ6ZEdWa0lHTnZiVzFsYm5RNklITnBaMjVoZEhWeVpTQm1jbTl0SUhSaGRYSnBJSE5sWTNKbGRDQnJaWGtLVWxWUlExSjBTRFpqTkZoT05sazRSSEEzU0hCWWNrZE1aaTl2YnpaYWNXbDZaVll2VXpBd1pERnVSWE53WTNsRkszSlNhbFo0VkVkYUt6QlpVMUo2U3paVWMwRlFTVlk0YldoMFVHTnJVbVZpYjBKakwyWXhTV2hrVFZsWWNFMHpLM2RSUFFwMGNuVnpkR1ZrSUdOdmJXMWxiblE2SUhScGJXVnpkR0Z0Y0RveE56azRNRGt5TkRRMkNXWnBiR1U2ZDJsdVpHOTNjeTE0T0RaZk5qUXVaWGhsQ1habGNuTnBiMjQ2TUM0eExqSUtNa1JuUjJwa2JEUkpORk5YWlRVMlZVUkJaMGRrWWpBeVIwWnFlRUZGY0hwVldsRXZTa3RUTWtFdk1GbHdaSE41TjFGWlVEWjZkUzkxYW5kTFUwbzNUR3BsWVU1MWREUklSMUpYV0dkU1YzUTFTMmxIUWxFOVBRbz0iCiAgICB9LAogICAgIndpbmRvd3MtYWFyY2g2NCI6IHsKICAgICAgInVybCI6ICJodHRwczovL2dpdGh1Yi5jb20vZGFuaWVscG9zZTE5OTYtc3RhY2svU0lHTkEtUnVzdC9yZWxlYXNlcy9kb3dubG9hZC92MC4xLjIvd2luZG93cy1hYXJjaDY0LmV4ZSIsCiAgICAgICJzaWduYXR1cmUiOiAiZFc1MGNuVnpkR1ZrSUdOdmJXMWxiblE2SUhOcFoyNWhkSFZ5WlNCbWNtOXRJSFJoZFhKcElITmxZM0psZENCclpYa0tVbFZSUTFKMFNEWmpORmhPTmxKMFIzVmhkRTU2UTJaRGMzZGhjMkUwVFZaVWFGTnlLM1V3Wnk5WWMwWmthRzFFV1RKWlRIVlFRbFJoUVdwT1RFWktXSFo0TWtaNVMzUlVhMWRtV1dGVVYzUTVRazl3WlhSQlpUTlFRbW81V0VaTGFsRnpQUXAwY25WemRHVmtJR052YlcxbGJuUTZJSFJwYldWemRHRnRjRG94TnprNE1Ea3lORFEyQ1dacGJHVTZkMmx1Wkc5M2N5MWhZWEpqYURZMExtVjRaUWwyWlhKemFXOXVPakF1TVM0eUNpOUNNSGRWVFhWdGMyVnZUbXN3ZURoc2RXOUhZazVKTXpsTWNHRkZUMVZHVDNocWFVdE5kVm8xZWtWT1ExazVVRVpPY210cmJVazBURUZtZERjeFJVaFJkMkY0Y0ZsV1ZrRkxLM1ZLTkU1UmIyMXhSRUpCUFQwSyIKICAgIH0sCiAgICAiZGFyd2luLXg4Nl82NCI6IHsKICAgICAgInVybCI6ICJodHRwczovL2dpdGh1Yi5jb20vZGFuaWVscG9zZTE5OTYtc3RhY2svU0lHTkEtUnVzdC9yZWxlYXNlcy9kb3dubG9hZC92MC4xLjIvZGFyd2luLXg4Nl82NC5hcHAudGFyLmd6IiwKICAgICAgInNpZ25hdHVyZSI6ICJkVzUwY25WemRHVmtJR052YlcxbGJuUTZJSE5wWjI1aGRIVnlaU0JtY205dElIUmhkWEpwSUhObFkzSmxkQ0JyWlhrS1VsVlJRMUowU0Raak5GaE9ObE16YUdKUEx5dFpXa2RCT1ZKRVVsVnhRMFZTU1ZsRldGcFBUVlJUYmxOM2VsUkVkakowV1dsSlVGVjBNMW8xU1dGb04yZERiMHhUVFhSdWRtRXdSVlZQZEdKUGNsY3pVMEV2UnpWTllWTk9WSGt3VlZFMFBRcDBjblZ6ZEdWa0lHTnZiVzFsYm5RNklIUnBiV1Z6ZEdGdGNEb3hOems0TURreU5EUTJDV1pwYkdVNlpHRnlkMmx1TFhnNE5sODJOQzVoY0hBdWRHRnlMbWQ2Q1habGNuTnBiMjQ2TUM0eExqSUtibGREVkZNdmJFZEtlU3N5WjJReWRTdHdWMkl3Y21odVN6VmFaVWhQVGxsSk1taFNjRkpsYnprMmNHZGxZa0Y2ZWxOQldEUTJiVFZIU2xFclREVlhiMUlyVEZGMmNGSlNVa1pKY0VWdE1qTnZTM1Z4UVZFOVBRbz0iCiAgICB9LAogICAgImRhcndpbi1hYXJjaDY0IjogewogICAgICAidXJsIjogImh0dHBzOi8vZ2l0aHViLmNvbS9kYW5pZWxwb3NlMTk5Ni1zdGFjay9TSUdOQS1SdXN0L3JlbGVhc2VzL2Rvd25sb2FkL3YwLjEuMi9kYXJ3aW4tYWFyY2g2NC5hcHAudGFyLmd6IiwKICAgICAgInNpZ25hdHVyZSI6ICJkVzUwY25WemRHVmtJR052YlcxbGJuUTZJSE5wWjI1aGRIVnlaU0JtY205dElIUmhkWEpwSUhObFkzSmxkQ0JyWlhrS1VsVlJRMUowU0Raak5GaE9ObGxvU1RGbFJXeHdXa1JVUlVwNVJ6aHdSMnRRZG05dU9UQmhPVXBQYVZGRVdqUXlZVEpLTWpsb0wxRk9NRlF5UlZoME0wdHZRVFJwVGtoa09ISTNlRVJzVWxSSWRrdGFVVVJwZG1aMlEzQkZMMU16ZVVGVlBRcDBjblZ6ZEdWa0lHTnZiVzFsYm5RNklIUnBiV1Z6ZEdGdGNEb3hOems0TURreU5EUTNDV1pwYkdVNlpHRnlkMmx1TFdGaGNtTm9OalF1WVhCd0xuUmhjaTVuZWdsMlpYSnphVzl1T2pBdU1TNHlDbll4ZEV0c2FqQnBjVTVPTDNkeVpuZFVkV1ZLWm5Cak1UbFVlRE5UWjBrdmRGRkZNa1ZVY0RSVlptbFVLekJ6VlV4Mk9UWndUREZGVVVzekwzUmhiRGwxWjNCQk5HOTJZVU5zT0ROQmFVbEpMMWxMUzBSblBUMEsiCiAgICB9CiAgfQp9' | base64 -d > files/latest.json
+          echo '5b0937394e13080d236ce3e52702a95a2c2ba7f1cd442376d471bb23056df7fe  files/latest.json' | sha256sum -c -
+          mkdir -p verify/examples
+          cp src-tauri/examples/verify_updates.rs verify/examples/
+          cp src-tauri/updater.pub src-tauri/Cargo.lock verify/
+          printf '%s\n' '[package]' 'name = "signa-release-check"' 'version = "0.1.2"' 'edition = "2021"' '[dependencies]' > verify/Cargo.toml
+          grep -E '^(base64|serde|serde_json|minisign-verify) =' src-tauri/Cargo.toml >> verify/Cargo.toml
+          cargo run --manifest-path verify/Cargo.toml --example verify_updates -- "$PWD/files" < files/latest.json
+          cd files
+          for pkg in windows-{aarch64,x86_64}.exe darwin-{aarch64,x86_64}.app.tar.gz; do
+            jq -erj --arg name "$pkg" '.platforms[] | select(.url | endswith("/" + $name)) | .signature' latest.json > "$pkg.sig"
+            test -s "$pkg.sig"
+          done
+          sha256sum windows-*.exe darwin-*.app.tar.gz SIGNA-macos-{arm64,x64}.dmg *.sig latest.json > SHA256SUMS.txt
+          test "$(wc -l < SHA256SUMS.txt)" -eq 11
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-012
+          path: files/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-012
+          path: files
+      - name: Comprobar el borrador completo antes de promoverlo
+        working-directory: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS.txt
+          echo '5b0937394e13080d236ce3e52702a95a2c2ba7f1cd442376d471bb23056df7fe  latest.json' | sha256sum -c -
+          test "$(find . -mindepth 1 | wc -l)" -eq 12
+          gh release create v0.1.2 --target 7b648f33df08f399905dc4e1897d207f1c5468ae --draft \
+            --title "SIGNA 0.1.2 · Notas y asistencias" \
+            --notes "Corrige la distribución de Actividades y porcentajes en la aplicación instalada. El instalador ligero de Windows descarga WebView2 si falta y en ese caso necesita internet. Desde 0.1.1 usa Buscar actualizaciones en SIGNA. Para instalar en Windows 11 elige windows-x86_64.exe (Intel o AMD) o windows-aarch64.exe (ARM). En Mac elige el DMG arm64 (chip de Apple) o x64 (Intel). Los paquetes del actualizador llevan firma de Tauri. Sin certificado de editor de Windows ni notarización de Apple. El sistema puede bloquear la instalación. Conserva una copia de tus datos antes de actualizar." \
+            *.exe *.dmg *.app.tar.gz *.sig latest.json SHA256SUMS.txt
+          LC_ALL=C sha256sum * | LC_ALL=C sort > ../local
+          gh api "repos/$GITHUB_REPOSITORY/releases" | jq -er '.[] | select(.draft and .tag_name=="v0.1.2") | .assets[] | [(.digest | sub("^sha256:";"")), .name] | join("  ")' | LC_ALL=C sort > ../remote
+          diff -u ../local ../remote
+          gh release edit v0.1.2 --draft=false --prerelease=false --latest
+          curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/latest.json" -o ../served
+          cmp latest.json ../served
