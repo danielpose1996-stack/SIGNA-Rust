@@ -161,12 +161,12 @@ test('PRE02 selección única, binarios de plataforma y rechazo de sustituciones
   }finally{rmSync(dir,{recursive:true,force:true})}
 })
 
-test('REL31B preparación exclusiva de los seis archivos para firma local',()=>{
+test('SIZE34C REL31B preparación exclusiva de los seis archivos para firma local',()=>{
   const path='.github/workflows/candidate.yml'
   const yaml=text(path)
   const ci=text('.github/workflows/verify.yml')
   review(path,file(path))
-  assert.ok(yaml.includes("github.event.before == '8e4a3c79a605f80504bdee085e0df36c520a218c'"))
+  assert.ok(yaml.includes("github.event.before == '1e3a4893f6d3683d2be49e869cedfd64f56f8ae8'"))
   assert.match(yaml,/branches: \[main\]/)
   assert.match(yaml,/contents: read/)
   assert.match(yaml,/candidate: true/)
@@ -175,7 +175,30 @@ test('REL31B preparación exclusiva de los seis archivos para firma local',()=>{
   assert.doesNotMatch(yaml,/secrets\.|write|gh release|continue-on-error|pull_request/)
   for(const name of ['windows-x86_64.exe','windows-aarch64.exe','darwin-x86_64.app.tar.gz','darwin-aarch64.app.tar.gz','SIGNA-macos-x64.dmg','SIGNA-macos-arm64.dmg'])assert.ok(yaml.includes(name))
   assert.match(yaml,/diff -u/)
+  assert.match(yaml,/stat -c %s/)
+  assert.match(yaml,/windows-x86_64.exe"\) -lt 303547614/)
+  assert.match(yaml,/windows-aarch64.exe"\) -lt 258480480/)
   assert.match(ci,/inputs.candidate == true/)
   assert.match(ci,/tar -czf/)
   assert.match(ci,/node tests\/bonus-ui.mjs/)
+})
+
+test('REL33 solo retirar preliminares identificadas tras verificar Latest y portada',async()=>{
+  const {retirePlan}=await import('../scripts/only-012.mjs')
+  const base='https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.2/'
+  const windows=['windows-x86_64.exe','windows-aarch64.exe']
+  const updates=[...windows,'darwin-aarch64.app.tar.gz','darwin-x86_64.app.tar.gz']
+  const direct=[...windows,'SIGNA-macos-x64.dmg','SIGNA-macos-arm64.dmg','SHA256SUMS.txt']
+  const names=[...direct,...updates.slice(2),'latest.json',...updates.map(n=>n+'.sig')]
+  const readme=direct.map(n=>'[Descargar]('+base+n+')').join('\n')
+  const assets=names.map(name=>({name,state:'uploaded',size:42,digest:'sha256:'+'e'.repeat(64)}))
+  const latest={id:42,tag_name:'v0.1.2',draft:false,prerelease:false,assets}
+  const prior=[{id:495598769,tag_name:'v0.1.0-preview.1'},{id:495638933,tag_name:'v0.1.1-preview.1'}].map(x=>({...x,prerelease:true,draft:false}))
+  const check=(l=latest,old=prior,md=readme)=>retirePlan(l,[latest,...old],md,'e'.repeat(64))
+  assert.deepEqual(check(),prior.map(r=>r.id))
+  assert.deepEqual(check(latest,[]),[])
+  for(const patch of [{tag_name:'v0.1.3'},{id:41},{draft:true},{prerelease:true},{assets:assets.slice(1)},{assets:assets.map(a=>({...a,size:0}))},{assets:assets.map(a=>({...a,digest:'sha256:'+'f'.repeat(64)}))}])assert.throws(()=>check({...latest,...patch}))
+  for(const patch of [{id:12},{tag_name:'v0.1.3'},{draft:true},{prerelease:false}])assert.throws(()=>check(latest,[prior[0],{...prior[1],...patch}]))
+  assert.throws(()=>check(latest,prior,readme.replace('windows-x86_64.exe','anterior.exe')))
+  assert.throws(()=>check(latest,prior,readme+'\n[anterior](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.1-preview.1/old.exe)'))
 })

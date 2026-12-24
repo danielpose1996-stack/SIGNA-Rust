@@ -130,5 +130,7 @@ Actualizada: 2026-12-22. Fuente: [BASELINE_REQUISITOS.md](BASELINE_REQUISITOS.md
 | SIGNA-CHG-0030 | RF-006 · UI30A · estilos en el editor empaquetado | [Registro](changes/SIGNA-CHG-0030.md) · Angular y WebView2 | VALIDADO localmente con datos sintéticos |
 | SIGNA-CHG-0031 | RF-011 · REL31A–C · versión 0.1.2 | [Registro](changes/SIGNA-CHG-0031.md) · preparación y firma separadas | EN_VALIDACION · firma y promoción pendientes |
 | SIGNA-CHG-0032 | RF-011 · DOC32A–C · portada para docentes | [Registro](changes/SIGNA-CHG-0032.md) · inventario público, enlaces y requisitos | VALIDADO para la preliminar · revisar al promover |
+| SIGNA-CHG-0033 | RF-011 · REL33A–C · mantener una sola entrega | [Registro](changes/SIGNA-CHG-0033.md) · control de inventarios | EN_VALIDACION · depende de la promoción |
+| SIGNA-CHG-0034 | RF-011 · SIZE34A–C · instaladores ligeros | [Registro](changes/SIGNA-CHG-0034.md) · WebView2 y perfiles de producción | EN_VALIDACION · medir paquetes y comprobar instalación |
 
 Resultados y límites de la iteración en [EVIDENCIA.md](EVIDENCIA.md). Los casos históricos mantienen el estado inicial hasta acreditar el criterio completo.

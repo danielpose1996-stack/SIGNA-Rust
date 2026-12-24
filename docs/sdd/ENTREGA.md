@@ -13,7 +13,7 @@ Se excluyen Windows 10, Linux, 32 bits y arquitecturas emuladas como objetivos d
 
 ## Usuario final
 
-- Windows. Descargar desde la versión estable oficial y comprobar editor y arquitectura antes de ejecutar el instalador. Se prevé incluir WebView2 Evergreen offline para una instalación por usuario. Verificar el caso de runtime ausente sin internet, fallo del instalador secundario, espacio insuficiente y políticas que impiden instalar. Conservar la versión anterior si falla y registrar el código de salida en el entorno de pruebas.
+- Windows. Descargar desde la versión estable oficial y comprobar editor y arquitectura antes de ejecutar el instalador. Desde 0.1.2 se usa el WebView2 disponible. Si falta, el instalador por usuario necesita internet para descargarlo. Si falla, restablecer la conexión y volver a ejecutar el instalador sin desinstalar la versión anterior. Verificar el caso de runtime ausente sin internet, fallo del instalador secundario, espacio insuficiente y políticas que impiden instalar. Conservar la versión anterior si falla y registrar el código de salida en el entorno de pruebas.
 - Mac. Abrir el DMG, copiar la aplicación en Aplicaciones y ejecutarla desde un destino con permiso de actualización. Utiliza el WebKit de macOS. Comprobar Gatekeeper, cuarentena, firma Developer ID, notarización y permisos. Si la identidad falla, detenerse sin retirar protecciones.
 - El usuario final no instala Node, npm, Rust, MSVC, Xcode ni SQLite. La consulta y descarga requieren internet. Los datos académicos y los respaldos se procesan localmente.
 
@@ -63,7 +63,11 @@ El responsable autorizó v0.1.1-preview.1 para evaluación en las cuatro arquite
 
 Aplicar [SIGNA-CHG-0028](changes/SIGNA-CHG-0028.md) en cada entrega estable.
 
-1. Preparar un borrador con versión superior a la instalada y a la última estable. Conservar el historial de versiones y las etiquetas. Nunca reutilizar una etiqueta para otros binarios.
+1. Preparar un borrador con versión superior a la instalada y a la última estable. Conservar el historial de código y las etiquetas. Nunca reutilizar una etiqueta para otros binarios.
 2. Verificar los cuatro paquetes de actualización, sus firmas de Tauri con la versión incluida y las URL de latest.json. Verificar aparte las firmas de plataforma, la notarización de Mac, la instalación y la actualización conservando el catálogo, las preferencias y los respaldos.
 3. Si falla algún control, conservar la descarga principal vigente. Si aún no existe una estable aprobada, mantener identificadas las preliminares como pruebas.
 4. Tras autorización de la entrega concreta, promover la nueva estable a Latest. Dirigir la descarga principal del README a la versión estable vigente. Comprobar que /releases/latest y /releases/latest/download/latest.json identifican la misma versión y que cada arquitectura recibe el paquete correcto. Registrar versión, commit, sumas y resultados. La instalación desde SIGNA requiere confirmación del docente.
+
+5. Tras verificar la publicación y actualizar la portada, aplicar [SIGNA-CHG-0033](changes/SIGNA-CHG-0033.md). Solo la nueva publicación debe permanecer en Releases. Conservar las etiquetas de código y registrar la verificación de las descargas retiradas.
+
+Para 0.1.2 el titular autorizó la excepción de certificados de plataforma especificada en [SIGNA-CHG-0031](changes/SIGNA-CHG-0031.md). Los paquetes del actualizador requieren firma local de Tauri. Los instaladores carecen de certificado de editor de Windows y notarización de Apple. La prueba manual en el equipo final queda a cargo del titular.

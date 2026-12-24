@@ -15,3 +15,15 @@ Riesgos y recuperación. Si falta un paquete, una firma o una validación, dejar
 `node.exe --test --test-name-pattern=REL31 tests/desktop.test.mjs tests/icons.test.mjs` falló primero con la versión 0.1.1 y la ausencia del flujo de preparación. Pasaron los dos controles tras sincronizar la versión en package.json, package-lock.json, Cargo.toml, Cargo.lock y tauri.conf.json y limitar el flujo candidate.yml a una sola transición de main. verify.yml conserva los paquetes nativos. scripts/review.mjs acepta explícitamente el nuevo flujo de solo lectura.
 
 Validación local en Windows. `npm.cmd run test` pasó 123 pruebas, `npm.cmd run typecheck` y `npm.cmd run build` terminaron correctamente. En src-tauri pasaron `cargo fmt --all -- --check`, `cargo clippy --offline --locked --all-features --all-targets -- -D warnings`, `cargo test --offline --locked --all-features` (23), `cargo test --offline --locked --example verify_updates` (2) y `cargo build --offline --locked`. La validación de las cuatro compilaciones, su firma y la publicación son pasos posteriores. La contraseña desbloquea la clave únicamente en el equipo del titular y no se entrega a los usuarios.
+
+## REL31B–C · comprobaciones del operador
+
+El asistente local de esta entrega queda fuera de Git. Debe rechazar el ZIP con huella distinta a la informada por Actions, nombres ausentes o adicionales, entradas repetidas, rutas anidadas o archivos vacíos. Extraer únicamente tras comprobar el inventario, con límite de tamaño y en una carpeta nueva. Comparar tanto la clave pública de la instalación anterior como la versión. El titular introducirá una vez su contraseña con entrada protegida. Pasarla solo al proceso local de firma mediante su entorno temporal, sin argumentos, archivos de credenciales ni registros. Verificar el manifiesto local antes de tramitar la publicación. Probar por separado la preparación con archivos sintéticos, sin acceder a la clave privada ni iniciar la firma real.
+
+La promoción debe contrastar el artefacto por identificador y SHA-256, vincular la versión a la revisión compilada, comprobar las cuatro firmas de nuevo y usar una publicación en borrador hasta que estén presentes todos los archivos. Actualizar el README solo al confirmar la publicación.
+
+## Evidencia de preparación
+
+La compilación 775986a605f5e3d688b590fd1147495c081bf423 se tramita en [Actions](https://github.com/danielpose1996-stack/SIGNA-Rust/actions/runs/51516859806). El contrato REL31C de tests/desktop.test.mjs caracteriza con simulaciones la oferta de 0.1.2 a 0.1.1 y distingue confirmación, cancelación y error de verificación sin reiniciar. No acredita una instalación real.
+
+El asistente local rechazó seis casos sintéticos de ZIP inválido y extrajo el válido. Se verificó la compilación aislada de examples/verify_updates.rs con sus dos pruebas. Los controles de orden del borrador exigen la validación de firmas y sumas antes de promover. La regla de conservación de publicaciones previas queda sustituida por 0033, sin alterar etiquetas ni código.

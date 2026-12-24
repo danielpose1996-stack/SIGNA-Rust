@@ -3,11 +3,11 @@ import test from 'node:test'
 import {readFileSync} from 'node:fs'
 import {upgrade,manifest} from '../src/update.mjs'
 const config=p=>JSON.parse(readFileSync(p,'utf8'))
-test('DES01 perfil de instalación y salida Angular',()=>{
+test('SIZE34A DES01 perfil de instalación y salida Angular',()=>{
   const c=config('src-tauri/tauri.conf.json')
   assert.equal(c.build.frontendDist,'../dist/signa/browser')
   assert.equal(c.bundle.macOS.minimumSystemVersion,'15.0')
-  assert.equal(c.bundle.windows.webviewInstallMode.type,'offlineInstaller')
+  assert.equal(c.bundle.windows.webviewInstallMode.type,'downloadBootstrapper')
   assert.equal(c.bundle.windows.nsis.installMode,'currentUser')
   assert.equal(config('package.json').devDependencies['@tauri-apps/cli'],'2.13.1')
   assert.equal(c.plugins.updater.endpoints[0],'https://github.com/danielpose1996-stack/SIGNA-Rust/releases/latest/download/latest.json')
@@ -187,4 +187,29 @@ test('UPD27E firma local aislada de cuatro paquetes y sin sobrescrituras',async(
     assert.throws(()=>signUpdates(dir,key,run))
     assert.equal(calls.length,5)
   }finally{rmSync(dir,{recursive:true,force:true})}
+})
+
+test('REL31C SIGNA 0.1.1 recibe 0.1.2 tras confirmar y rechaza errores sin reiniciar',async()=>{
+  for(const outcome of ['cancelar','fallar','instalar']){
+    const events=[]
+    const install=upgrade(true,async()=>({
+      currentVersion:'0.1.1',version:'0.1.2',
+      downloadAndInstall:async()=>{events.push('verificar'); if(outcome==='fallar')throw Error('Firma inválida')},
+      close:async()=>{events.push('cerrar')}
+    }),async version=>{events.push(version); return outcome!=='cancelar'},async()=>{events.push('reiniciar')})
+    if(outcome==='fallar')await assert.rejects(install,/Firma inválida/)
+    else assert.equal(await install,outcome==='instalar'?'installed':'cancelled')
+    assert.deepEqual(events,['0.1.2',...(outcome==='cancelar'?[]:['verificar']),...(outcome==='instalar'?['reiniciar']:[]),'cerrar'])
+  }
+})
+
+test('SIZE34B el perfil de producción reduce tamaño sin scripts ni fuentes remotas',()=>{
+  const build=config('angular.json').projects.signa.architect.build.options
+  assert.deepEqual(build.optimization,{scripts:true,styles:true,fonts:false})
+  assert.equal(build.sourceMap,false)
+  const profile=readFileSync('src-tauri/Cargo.toml','utf8').split('[profile.release]')[1]?.split('[')[0]
+  assert.match(profile,/opt-level = "s"/)
+  assert.match(profile,/strip = "symbols"/)
+  assert.match(profile,/lto = "thin"/)
+  assert.equal(config('src-tauri/tauri.conf.json').plugins.updater.requireSignedVersion,true)
 })

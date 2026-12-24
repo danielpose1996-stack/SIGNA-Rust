@@ -199,3 +199,11 @@ Los cambios 0010–0012 mantienen el trabajo y las pruebas en el equipo. Esperar
 ## 26. Portada del repositorio
 
 [SIGNA-CHG-0032](changes/SIGNA-CHG-0032.md) orienta la portada al docente. La tabla de descarga debe corresponder con la versión disponible. Indicar cómo elegir el procesador, los requisitos, el recorrido de instalación y las tareas académicas antes de las instrucciones de desarrollo.
+
+## 27. Una sola versión en Releases
+
+[SIGNA-CHG-0033](changes/SIGNA-CHG-0033.md) sustituye la conservación de descargas anteriores por la de sus etiquetas e historial Git. Retirar publicaciones anteriores solo después de verificar la nueva versión, sus instaladores, el manifiesto, el canal y la portada. La autorización actual identifica las dos preliminares de 0.1.0 y 0.1.1.
+
+## 28. Instalación ligera
+
+[SIGNA-CHG-0034](changes/SIGNA-CHG-0034.md) deja de integrar el instalador completo de WebView2 en 0.1.2. Si falta el runtime se requiere conexión durante la instalación. La aplicación, los datos académicos y los respaldos continúan siendo locales. La publicación usa exclusivamente los paquetes optimizados tras validarlos y firmarlos.

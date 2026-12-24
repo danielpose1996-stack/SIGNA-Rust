@@ -84,3 +84,7 @@ Registro de evidencia futuro: ID PLAT, OS/versión/build/edición, arquitectura 
 - Tauri updater, artefactos con firma requerida: https://v2.tauri.app/plugin/updater/
 
 Estas referencias respaldan las decisiones de plataforma y el mecanismo candidato, no prueban la aplicación SIGNA.
+
+## SIZE34 · Windows 11 x64 y ARM64
+
+En ambas arquitecturas comprobar instalación con WebView2 presente sin red, instalación con WebView2 ausente y red disponible, fallo al faltar ambos y reintento al recuperar conexión. Confirmar que la instalación funcionando sin red permite notas y respaldos. Repetir actualización 0.1.1 a 0.1.2 con conservación de datos ficticios y ajustes. Pendiente en equipos finales. macOS usa WKWebView sin cambios.

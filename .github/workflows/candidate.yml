@@ -1,4 +1,4 @@
-name: SIGNA 0.1.2 para firma local
+name: SIGNA 0.1.2 ligera para firma local
 on:
   push:
     branches: [main]
@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   build:
-    if: github.repository == 'danielpose1996-stack/SIGNA-Rust' && github.event.before == '8e4a3c79a605f80504bdee085e0df36c520a218c'
+    if: github.repository == 'danielpose1996-stack/SIGNA-Rust' && github.event.before == '1e3a4893f6d3683d2be49e869cedfd64f56f8ae8'
     uses: ./.github/workflows/verify.yml
     with:
       preview: true
@@ -40,6 +40,9 @@ jobs:
             grep -Eq '^[^/]+\.app/Contents/Info\.plist$' ../entries
             grep -Eq '^[^/]+\.app/Contents/MacOS/[^/]+$' ../entries
           done
+          stat -c '%n %s bytes' *
+          [[ $(stat -c %s "windows-x86_64.exe") -lt 303547614 ]]
+          [[ $(stat -c %s "windows-aarch64.exe") -lt 258480480 ]]
           sha256sum *
       - uses: actions/upload-artifact@v4
         with:

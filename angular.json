@@ -24,6 +24,8 @@
               "src/styles.css",
               "src/print.css"
             ],
+            "optimization": {"scripts": true, "styles": true, "fonts": false},
+            "sourceMap": false,
             "outputPath": "dist/signa"
           }
         },
