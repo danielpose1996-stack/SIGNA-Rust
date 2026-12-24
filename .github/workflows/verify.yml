@@ -1,8 +1,29 @@
 name: Pruebas de escritorio sin publicar
-on: [push, pull_request, workflow_dispatch]
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      preview:
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
+  format:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup component add rustfmt
+      - name: Comprobar formato de Rust
+        shell: bash
+        run: |
+          if ! cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check > "$RUNNER_TEMP/format.txt"; then
+            cargo fmt --manifest-path src-tauri/Cargo.toml --all
+            git diff --no-color -- src-tauri/src src-tauri/tests src-tauri/build.rs
+            exit 1
+          fi
   desktop:
     strategy:
       fail-fast: false
@@ -19,13 +40,22 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 24.22.3
+          node-version: 24
       - run: rustup target add ${{ matrix.target }}
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
       - run: npm test
       - run: npm run typecheck
       - run: npm run build
-      - run: cargo test --manifest-path src-tauri/Cargo.toml --all-features
-      - run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --all-features -- -D warnings
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --locked --all-features
+      - run: cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets --all-features -- -D warnings
       - run: npm run tauri -- build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
-      - run: cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
+      - if: inputs.preview == true
+        run: node scripts/preview.mjs ${{ matrix.target }}
+      - if: inputs.preview == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.target }}
+          path: entrega/
+          if-no-files-found: error
+          retention-days: 2
+          compression-level: 0

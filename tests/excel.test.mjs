@@ -1,37 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { deflateRawSync, crc32 } from 'node:zlib'
+import {zip} from './zip.mjs'
 import { readZip, preview, accept } from '../src/excel.mjs'
 
-export function zip(files) {
-  const parts=[], index=[]
-  let offset=0
-  for (const [name,xml] of Object.entries(files)) {
-    const data=Buffer.from(xml), packed=deflateRawSync(data)
-    const h=Buffer.alloc(30)
-    h.writeUInt32LE(0x04034b50)
-    h.writeUInt16LE(20,4)
-    h.writeUInt16LE(8,8)
-    h.writeUInt32LE(crc32(data),14)
-    h.writeUInt32LE(packed.length,18)
-    h.writeUInt32LE(data.length,22)
-    h.writeUInt16LE(name.length,26)
-    const c=Buffer.alloc(46)
-    c.writeUInt32LE(0x02014b50)
-    h.copy(c,6,4,30)
-    c.writeUInt32LE(offset,42)
-    parts.push(h,Buffer.from(name),packed)
-    index.push(c,Buffer.from(name))
-    offset+=30+name.length+packed.length
-  }
-  const end=Buffer.alloc(22)
-  end.writeUInt32LE(0x06054b50)
-  end.writeUInt16LE(index.length/2,8)
-  end.writeUInt16LE(index.length/2,10)
-  end.writeUInt32LE(Buffer.concat(index).length,12)
-  end.writeUInt32LE(offset,16)
-  return Buffer.concat([...parts,...index,end])
-}
 const header=['NOMBRE COMPLETO','DOCUMENTO','PLAN','MAT','CONV','OBSERVACIÓN','CORREO','TELÉFONO']
 const student=['Prueba, Ámbar','0012','X','Y','','','test@example.invalid','0034']
 test('XLS01 comprimido y dañado',async()=>{
@@ -63,4 +34,27 @@ test('XLS03 previsualizar no muta y confirmar conserva identidad y contacto vac�
   assert.deepEqual(applied[0],{...original[0],email:student[6]})
   assert.ok(applied[1].id)
   assert.equal(preview([header,student.slice(0,7)],applied)[0].action,'skip')
+})
+
+test('XLS06 combinar apellidos, nombres y contactos en columnas distintas',()=>{
+  const rows=[[],['Apellidos','Nombres','N° de identificación','E-mail','Móvil:'],['Ejemplo','Prueba','009','p@example.invalid','003']]
+  const [row]=preview(rows,[])
+  assert.equal(row.row,3)
+  assert.deepEqual(row.student,{name:'Ejemplo Prueba',document:'009',email:'p@example.invalid',phone:'003'})
+  assert.throws(()=>preview(rows,[],{first:3,names:[0],document:0,email:3,phone:4}))
+  const [custom]=preview(rows,[],{first:3,names:[1,0],document:2,email:-1,phone:-1})
+  assert.deepEqual(custom.student,{name:'Prueba Ejemplo',document:'009',email:'',phone:''})
+})
+test('XLS06 lista sin encabezados y contactos opcionales',()=>{
+  const rows=[['Estudiante Uno','00001','uno@example.invalid','0000001'],['Estudiante Dos','00002','dos@example.invalid','0000002']]
+  const data=preview(rows,[])
+  assert.equal(data[0].row,1)
+  assert.equal(data[1].student.phone,'0000002')
+  assert.equal(data[1].student.email,'dos@example.invalid')
+  assert.throws(()=>preview([['00001','Estudiante Dos','00002']],[]))
+})
+test('XLS06 no aceptar fórmulas en una de las partes del nombre',()=>{
+  const [item]=preview([['Apellido','Nombre','Documento'],[null,'Prueba','003']],[])
+  assert.equal(item.action,'skip')
+  assert.match(item.reason,/Fórmula/)
 })

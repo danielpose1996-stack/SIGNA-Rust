@@ -44,3 +44,13 @@ Utilizar perfil desechable con solo datos ficticios. Registrar sistema, compilac
 | Esquema | Simular esquema superior, restauración incompleta y copia preventiva fallida. | Rechazo antes de modificar datos. Sin migraciones destructivas. |
 
 El catálogo se ubica en app_local_data_dir bajo el identificador estable. El código de instalación no debe sustituirlo. Mantener copias verificadas antes de cambios de esquema. Ante fallo de versión, detener distribución, conservar la copia original y corregir con una versión superior. Probar cualquier recuperación en un perfil aislado antes de utilizarla en producción. No prometer downgrade ni migración del original.
+
+## Verificación específica de la identidad visual · 0022
+
+La verificación de la rama del lote utiliza permisos de lectura. El objetivo es compilar y comprobar los cuatro destinos sin exponer paquetes sin firmar. Se requiere evidencia independiente de instalación para cada familia. En una instalación limpia comprobar el icono del EXE, ventana, barra de tareas, accesos creados en Escritorio e Inicio y asistente NSIS. Repetir tras actualizar. En macOS comprobar el paquete de Aplicaciones y el Dock tras abrir desde Aplicaciones. Verificar en escala normal y alta, fondos claros y oscuros, sin confundir cachés de accesos anteriores con el recurso integrado.
+
+Antes de publicar, comprobar en Windows que el ejecutable y el instalador tienen firma Authenticode válida del editor esperado con marca de tiempo. En macOS verificar la aplicación con codesign y Gatekeeper, adjuntar la notarización y validarla en el DMG. Comprobar por separado la firma del actualizador con una actualización válida y otra alterada. Si falta una identidad, una firma o una prueba crítica, detener la publicación. No subir material privado ni desactivar protecciones. Referencias oficiales de Tauri para [Windows](https://v2.tauri.app/distribute/sign/windows/), [macOS](https://v2.tauri.app/distribute/sign/macos/) y [actualizador](https://v2.tauri.app/plugin/updater/).
+
+## Excepción de evaluación autorizada · 0024
+
+La creación de revision/lote-02 puede generar v0.1.0-preview.1. Consultar los nombres de archivo del README. La entrega pública se limita a cuatro instaladores y sus sumas. Solo usar datos ficticios, con autorización de instalación del equipo y tras comprobar la descarga. Windows puede presentar SmartScreen y Mac puede impedir la apertura del paquete. El código fuente y la licencia MIT no garantizan una instalación sin avisos. La preliminar no activa el canal de actualizaciones. El flujo normal de firma sigue siendo obligatorio para la versión estable.

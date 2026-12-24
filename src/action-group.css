@@ -1,0 +1,14 @@
+:host{position:relative;display:block;min-width:0}
+.trigger{width:100%;justify-content:center;font-size:13px;padding:8px 11px;gap:8px;border-color:transparent;color:var(--text);background:transparent;box-shadow:none}
+.trigger[aria-expanded=true],.trigger:hover:not(:disabled){background:var(--soft);color:var(--deep);border-color:transparent}
+:host(.highlight) .trigger{background:var(--accent);color:var(--ink)}
+:host(.highlight) .trigger[aria-expanded=true],:host(.highlight) .trigger:hover:not(:disabled){box-shadow:0 0 0 3px var(--soft)}
+.caret{width:14px;height:14px;stroke-width:2;transition:transform .15s}
+[aria-expanded=true] .caret{transform:rotate(180deg)}
+.options{position:absolute;inset-inline-end:0;top:calc(100% + 7px);z-index:5;background:white;border:1px solid var(--line);padding:6px;width:min(254px,88vw);border-radius:13px;box-shadow:0 14px 32px #17151b1f,0 2px 6px #17151b0d;max-height:min(48vh,305px);overflow:auto}
+:host(.from-start) .options{inset-inline-start:0;inset-inline-end:auto}
+@media(max-width:1080px){.trigger{font-size:12px;gap:6px;padding:7px}}
+@media(max-width:970px){.trigger{gap:4px}.trigger>.ico:first-child{display:none}}
+@media(max-width:799px){.trigger>.ico:first-child{display:block}}
+@media(max-width:540px){.trigger>.ico:first-child{display:none}.trigger{font-size:11px;padding:5px}.trigger .caret{width:12px}}
+@media(prefers-reduced-motion:reduce){.caret{transition:none}}

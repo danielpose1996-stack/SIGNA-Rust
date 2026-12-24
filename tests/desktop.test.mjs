@@ -79,3 +79,17 @@ test('PUB02 patrones de credenciales sin reproducir sus valores',async()=>{
   assert.doesNotThrow(()=>review('src/main.ts','const publicKey = process.env.PUBLIC_KEY'))
   assert.doesNotThrow(()=>review('tests/test.mjs','usuario@example.invalid'))
 })
+
+test('LIC01 licencia MIT en el árbol y en los metadatos del proyecto',async()=>{
+  const license=readFileSync('LICENSE','utf8').replace(/\s+/g,' ')
+  for(const term of ['Copyright (c) 2026 danielpose1996-stack','Permission is hereby granted, free of charge','included in all copies or substantial portions','WITHOUT WARRANTY OF ANY KIND']){
+    assert.ok(license.includes(term),term)
+  }
+  assert.match(readFileSync('README.md','utf8'),/\[MIT\]\(LICENSE\)/)
+  assert.equal(config('package.json').license,'MIT')
+  assert.equal(config('package-lock.json').packages[''].license,'MIT')
+  assert.match(readFileSync('src-tauri/Cargo.toml','utf8'),/^license = "MIT"\r?$/m)
+  const {review}=await import('../scripts/review.mjs')
+  review('LICENSE',license)
+  assert.throws(()=>review('LICENSE','contacto'+'@'+'ejemplo.org'))
+})

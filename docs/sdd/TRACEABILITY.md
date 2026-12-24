@@ -106,6 +106,22 @@ Actualizada: 2026-12-22. Fuente: [BASELINE_REQUISITOS.md](BASELINE_REQUISITOS.md
 | SIGNA-CHG-0005 | Estudiantes XLS01–03 | changes/SIGNA-CHG-0005.md · excel, synthetic, controller | PARCIAL |
 | SIGNA-CHG-0006 | Instalación y actualización DES01–04 | changes/SIGNA-CHG-0006.md · desktop, client, ENTREGA.md | PARCIAL |
 | SIGNA-CHG-0007 | Paridad CORE01–07 | changes/SIGNA-CHG-0007.md · core, controller, storage y contract | PARCIAL |
-| SIGNA-CHG-0008 | Revisión de contenido PUB01–03 | changes/SIGNA-CHG-0008.md · desktop, review | EN REVISIÓN |
+| SIGNA-CHG-0008 | Revisión de contenido PUB01–03 | changes/SIGNA-CHG-0008.md · desktop, review | VERIFICADO EN RAMA |
+| SIGNA-CHG-0009 | CI01–04 | changes/SIGNA-CHG-0009.md · client, contract, storage, workflow | EN VALIDACIÓN |
+| SIGNA-CHG-0010 | F01–05 · escenarios funcionales y trabajo local | changes/SIGNA-CHG-0010.md · controller y client | PARCIAL |
+| SIGNA-CHG-0011 | XLS04–07 · hojas, columnas y formato numérico | changes/SIGNA-CHG-0011.md · excel, synthetic y controller | PARCIAL |
+| SIGNA-CHG-0012 | LOC01–03 · arranque y ensayo local | changes/SIGNA-CHG-0012.md · client y synthetic | PARCIAL |
+| SIGNA-CHG-0013 | LOC04-06 · iniciador de Windows | changes/SIGNA-CHG-0013.md · client y prueba desde System32 | PARCIAL · arranque observado en 0014 |
+| SIGNA-CHG-0014 | UI01–04 · distribución académica y carga por columnas | changes/SIGNA-CHG-0014.md · client, controller y revisión Windows | PARCIAL · verificación visual limitada |
+| SIGNA-CHG-0015 | DOC01–07 · evaluación y asistencia, protección y persistencia | changes/SIGNA-CHG-0015.md · client, controller, contract, storage y prueba Windows | PARCIAL · 60 + 9 aprobadas, falta revisión visual final |
+| SIGNA-CHG-0016 | ORG01–03 · herramientas agrupadas y retorno al contexto docente | changes/SIGNA-CHG-0016.md · client y controller, regresión de 66 + 9 aprobadas | PARCIAL · falta interacción en la ventana final |
+| SIGNA-CHG-0017 | AUT01–02, BON03, VIS04, MAT05, ASI06, RIE07, PDF08 · edición continua y seguimiento docente | [Registro y guía](changes/SIGNA-CHG-0017.md) · 82 pruebas de cliente y 14 de Rust aprobadas, cinco informes sintéticos revisados | PARCIAL · validación funcional manual a cargo del docente |
+| SIGNA-CHG-0018 | RF-003 · REI01–03 · reingreso y diagnóstico de matrícula | [Registro](changes/SIGNA-CHG-0018.md) · 85 pruebas de cliente y 17 de Rust aprobadas | EN_VALIDACION · caso particular pendiente de comprobación por el docente |
+| SIGNA-CHG-0019 | RF-002, RF-003 · BUS01–03 · búsqueda por matrícula y acceso a la fila | [Registro](changes/SIGNA-CHG-0019.md) · 90 pruebas de cliente y 17 de Rust aprobadas | EN_VALIDACION · revisión manual del docente |
+| SIGNA-CHG-0020 | RF-012 · BON04–06 · jerarquía y alcance de la bonificación | [Registro](changes/SIGNA-CHG-0020.md) · 95 pruebas de cliente, 17 de Rust y WebView2 a dos anchos aprobadas | EN_VALIDACION · revisión manual del docente |
+| SIGNA-CHG-0021 | RF-001, RF-003–007 · RIE08, COR08, ASI08–09, LIS08 · alerta provisional, cortes, asistencia ponderada y lista | [Registro](changes/SIGNA-CHG-0021.md) · 106 pruebas de cliente y 23 de Rust aprobadas | EN_VALIDACION · interacción a cargo del docente |
+| SIGNA-CHG-0022 | RF-008, RF-011, RF-013 · ICO01–02, AVA01, PUB02–03, CI03 | [Registro](changes/SIGNA-CHG-0022.md) · iconos, perfiles y entrega · 112 casos del cliente y 23 de Rust | EN_VALIDACION · faltan instalación y firma |
+| SIGNA-CHG-0023 | LIC01 · licencia MIT | [Registro](changes/SIGNA-CHG-0023.md) · metadatos, aviso y filtro · 113 casos del cliente y 23 de Rust | COMPLETADO local |
+| SIGNA-CHG-0024 | RF-011 · PRE01–03 · preliminar sin firma | [Registro](changes/SIGNA-CHG-0024.md) · 115 pruebas de cliente | EN_VALIDACION · requiere evidencia de Actions y Releases |
 
 Resultados y límites de la iteración en [EVIDENCIA.md](EVIDENCIA.md). Los casos históricos mantienen el estado inicial hasta acreditar el criterio completo.

@@ -1,5 +1,8 @@
 # AGENTS.md — SIGNA a Rust
 
+## Trabajo local y autorización de subida
+Trabajar y probar únicamente en local. Mantener los cambios en el equipo y mostrar los archivos y resultados de cada lote al responsable. Esperar su revisión y una nueva indicación explícita antes de subir. No ejecutar acciones remotas de GitHub, activar CI remota ni enviar el código a servicios externos durante este trabajo local. Una autorización anterior no cubre nuevos lotes. No generar claves, configurar secretos ni publicar versiones sin autorización específica por acción.
+
 ## Mandato permanente del proyecto
 Migrar SIGNA a una aplicación de escritorio independiente, denominada **SIGNA VERSION RUST**, conservando su comportamiento observable y los datos de los usuarios. La base propuesta previamente es Rust + Tauri + Angular + SQLite local; validar las versiones, diseño y esquema reales en el SDD antes de codificar.
 

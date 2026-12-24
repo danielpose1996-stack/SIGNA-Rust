@@ -1,0 +1,46 @@
+name: SIGNA 0.1.0 preliminar de evaluación
+on:
+  push:
+    branches: [revision/lote-02]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'danielpose1996-stack/SIGNA-Rust' && github.event.created == true
+    uses: ./.github/workflows/verify.yml
+    with:
+      preview: true
+  publish:
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installer-*
+          path: packages
+          merge-multiple: true
+      - name: Exigir los cuatro paquetes y calcular sus sumas
+        working-directory: packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(SIGNA-windows-{x64,arm64}.exe SIGNA-macos-{x64,arm64}.dmg)
+          test "$(find . -mindepth 1 | wc -l)" -eq 4
+          for file in "${files[@]}"; do
+            test -f "$file" && test -s "$file" && test ! -L "$file" || exit 1
+          done
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+      - name: Publicar solo la preliminar
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create v0.1.0-preview.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "SIGNA 0.1.0 · Evaluación 1" \
+            --notes "Para pruebas con datos ficticios. Sin firma de editor, notarización ni actualizaciones automáticas. Windows y macOS pueden advertir o bloquear la instalación. Respeta las políticas del equipo. Windows 11 usa EXE x64 o ARM64. Mac usa DMG arm64 para Apple Silicon o x64 para Intel. Verifica SHA256SUMS.txt. Consulta los mínimos y limitaciones en docs/sdd/ENTREGA.md del código asociado. No se certifica la instalación en equipos finales." \
+            SIGNA-windows-{x64,arm64}.exe SIGNA-macos-{x64,arm64}.dmg SHA256SUMS.txt

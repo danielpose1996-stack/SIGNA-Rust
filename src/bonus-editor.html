@@ -1,0 +1,108 @@
+<div class="workspace">
+  <div class="picker">
+    <div class="heading">
+      <span>{{cutName()}}</span>
+      <h3 id="bonus-activities">Actividades</h3>
+    </div>
+    <ol class="activities" aria-labelledby="bonus-activities">
+      @for(group of activities();track group.id){
+        <li [class.branch]="current()?.parentId===group.id">
+          <button type="button" class="choice main" [attr.aria-pressed]="selectedId()===group.id"
+            (click)="chosen.emit(group.id)">
+            <span class="index" aria-hidden="true">{{$index+1}}</span>
+            <span>{{group.name}}<small>{{group.kind}} · {{percent(group.weight)}} del corte</small></span>
+            @if(selectedId()===group.id){
+              <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check"/></svg>
+            }
+          </button>
+          @if(group.children.length){
+            <ol class="children" [attr.aria-label]="'Subactividades de '+group.name">
+              @for(child of group.children;track child.id){
+                <li>
+                  <button type="button" class="choice child" [attr.aria-pressed]="selectedId()===child.id"
+                    [attr.aria-label]="child.name+', subactividad de '+group.name+', '+percent(child.weight)+' de la actividad'"
+                    (click)="chosen.emit(child.id)">
+                    <span>{{child.name}}<small>Subactividad · {{percent(child.weight)}}</small></span>
+                    @if(selectedId()===child.id){
+                      <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check"/></svg>
+                    }
+                  </button>
+                </li>
+              }
+            </ol>
+          }
+        </li>
+      }
+    </ol>
+  </div>
+
+  <div class="editor">
+    <div aria-live="polite" aria-atomic="true" class="destination">
+      @if(current();as target){
+        <div class="meta">
+          <span class="tag">{{target.kind}}</span>
+          <span>{{percent(target.weight)}} {{target.parentId?'de la actividad':'del corte'}}</span>
+        </div>
+        <h3 id="bonus-target">
+          @if(target.parentId){
+            <span>{{target.parentName}}</span>
+            <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg>
+          }
+          {{target.name}}
+        </h3>
+        @switch(target.kind){
+          @case('Subactividad'){<p>Los puntos se suman a esta subactividad antes de calcular el promedio de {{target.parentName}}.</p>}
+          @case('Nota directa'){<p>Los puntos se suman a la nota de esta actividad.</p>}
+          @default{<p>Los puntos se suman al promedio. Las notas de las subactividades se conservan.</p>}
+        }
+      }@else{
+        <div class="start">
+          <span class="emblem"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"/></svg></span>
+          <h3>¿Qué nota quieres bonificar?</h3>
+          <p>Elige una actividad para bonificar su nota directa o su promedio. Para bonificar solo una subactividad, selecciónala debajo de su actividad.</p>
+        </div>
+      }
+    </div>
+    @if(current()){
+      @if(rows().length){
+        <div class="group-fill">
+          <div class="controls">
+            <label for="bonus-all"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-people"/></svg> Puntos para el grupo</label>
+            <input #shared id="bonus-all" inputmode="decimal" placeholder="0,00" aria-describedby="bonus-help"
+              [value]="points()" (input)="points.set(shared.value)">
+            <button type="button" (click)="fill.emit()">Aplicar al grupo</button>
+          </div>
+          <small id="bonus-help">Reemplaza los puntos del borrador de todos. Aplica el campo vacío para quitarlos.</small>
+        </div>
+        <div class="grades">
+          <table aria-labelledby="bonus-target">
+            <thead><tr><th scope="col">Estudiante</th><th scope="col">Original</th><th scope="col">Puntos</th><th scope="col">Resultado</th></tr></thead>
+            <tbody>
+              @for(row of rows();track row.id){
+                <tr>
+                  <td>{{row.name}}</td>
+                  <td>{{row.original}}</td>
+                  <td><input #entry inputmode="decimal" placeholder="—" [value]="row.points"
+                    [attr.aria-label]="'Puntos para '+row.name" [attr.aria-invalid]="row.invalid"
+                    (input)="changed.emit({id:row.id,value:entry.value})"></td>
+                  <td><strong>{{row.result}}</strong></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="footer">
+          @if(hasErrors()){
+            <small role="alert" class="danger">Revisa los puntos. Usa valores de 0 a 5.</small>
+          }@else{
+            <small>Resultado máximo de 5,00</small>
+          }
+          <button type="button" (click)="discarded.emit()">Descartar</button>
+          <button type="button" class="primary" [disabled]="hasErrors()" (click)="commit.emit()">Guardar bonificación</button>
+        </div>
+      }@else{
+        <p>Agrega estudiantes a la materia para asignar puntos.</p>
+      }
+    }
+  </div>
+</div>

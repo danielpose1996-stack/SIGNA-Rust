@@ -147,3 +147,31 @@ Consultar [EVIDENCIA.md](EVIDENCIA.md) para el resultado parcial de la iteració
 ## 13. Revisión de contenido para GitHub
 
 Aplicar [SIGNA-CHG-0008](changes/SIGNA-CHG-0008.md) antes de subir el lote de código, especificación y pruebas. Ningún dato de entrada real debe formar parte del historial. Conservar la separación entre una revisión de código y la distribución del producto.
+
+## 14. Verificación de escritorio
+
+[SIGNA-CHG-0009](changes/SIGNA-CHG-0009.md) mantiene una única biblioteca de dominio para cliente y pruebas, y separa los resultados de verificación nativa de la validación de los instaladores.
+
+## 15. Revisión local sin subida
+
+Los cambios 0010–0012 mantienen el trabajo y las pruebas en el equipo. Esperar nueva autorización explícita antes de subir. Las pruebas remotas previas son evidencia histórica. Consultar los registros de cambios para los escenarios funcionales, las asociaciones de columnas XLSX y el ensayo local de cálculo y matrícula.
+
+## 16. Edición continua y acompañamiento académico
+
+[SIGNA-CHG-0017](changes/SIGNA-CHG-0017.md) sustituye el guardado manual general por escritura automática del catálogo y seguimiento independiente de respaldos con drenaje al cierre. Las operaciones con borrador mantienen su confirmación. Se retira Sin clase como opción nueva, conservando la lectura histórica. Se añaden alertas por cortes evaluados independientes de la nota oficial, orden de la matrícula, normalización de nombres y materias, bonificaciones visibles, tema derivado e informes de corte para impresión. Las reglas previas de integridad y autorización de publicación continúan vigentes.
+
+## 17. Seguimiento y nota de asistencia opcional
+
+[SIGNA-CHG-0021](changes/SIGNA-CHG-0021.md) actualiza RF-003–006. El seguimiento preventivo considera cortes iniciados e identifica promedios provisionales, preservando la regla de cortes completos para la mínima oficial. La asistencia sigue siendo informativa al 0 %. El docente puede asignarle un porcentaje del 100 % del corte sin cambiar la escala ni el cómputo de faltas. La gestión de cortes conserva al menos uno en materias ya configuradas. La eliminación de una lista exige confirmar la materia y sus registros asociados.
+
+## 18. Identidad de escritorio y perfil
+
+[SIGNA-CHG-0022](changes/SIGNA-CHG-0022.md) distingue el emblema de SIGNA de la elección personal del docente. Las imágenes forman parte del paquete local. Mantener los identificadores anteriores y separar cualquier versión preliminar de la actualización estable firmada.
+
+## 19. Distribución de fuentes
+
+[SIGNA-CHG-0023](changes/SIGNA-CHG-0023.md) declara MIT para el software propio. Mantener el aviso de licencia, la atribución y el tratamiento independiente de las licencias de dependencias. Las comprobaciones del editor de los instaladores y del actualizador siguen vigentes.
+
+## 20. Excepción para evaluación
+
+[SIGNA-CHG-0024](changes/SIGNA-CHG-0024.md) habilita exclusivamente la entrega preliminar v0.1.0-preview.1 sin firma de distribución, con aviso de riesgo, sumas de comprobación y sin actualización automática. Se conserva el proceso de firma para el canal estable.

@@ -1,0 +1,48 @@
+.print{display:none}
+@page{size:A4 portrait;margin:15mm 14mm 16mm}
+@media print{
+  html,body{background:#fff!important;color:#172d42;margin:0}
+  .shell,.symbols,dialog{display:none!important}
+  .print{display:block;font:10pt/1.35 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .print *{box-sizing:border-box;overflow-wrap:anywhere}
+  .print .paper-head{display:flex;align-items:center;justify-content:space-between;border-bottom:2pt solid #183a56;color:#183a56;padding:0 0 3mm;font-size:10pt;font-weight:600}
+  .paper-head strong{letter-spacing:.16em;font-size:14pt}
+  .print h1,.print h2,.print h3,.print p{margin:0;break-after:avoid}
+  .print h1{font-size:17pt;font-weight:700;line-height:1.16;margin:5mm 0 1.5mm;color:#142e45}
+  .print h2{font-size:13pt;margin:0 0 4mm}
+  .print h3{font-size:11pt;margin:6mm 0 2.5mm}
+  .print p.paper-meta{margin:0 0 5mm;color:#41546a;font-size:9.5pt}
+  .print p.print-note{color:#405367;font-size:8.5pt;line-height:1.45;margin:2.5mm 0 4mm}
+  .print .sheet{width:100%;table-layout:fixed;border-spacing:0;border-collapse:collapse;font-size:9pt;line-height:1.3;margin:0 0 3mm}
+  .print thead{display:table-header-group;break-inside:avoid}
+  .print tr{break-inside:avoid;page-break-inside:avoid}
+  .print .sheet :is(th,td){position:static;min-width:0;text-align:center;padding:2.65mm 1.5mm;border:0;border-bottom:.5pt solid #d3dce3;color:#162b3e;vertical-align:middle}
+  .print .sheet th{background:#203e55;color:#fff;font-size:8.5pt;line-height:1.28;font-weight:650}
+  .print .sheet th small{display:block;color:#e0ebf1;margin-top:1mm;font-size:7.5pt;font-weight:400}
+  .print .sheet td small{display:block;font-size:7.5pt;color:#425971}
+  .print .sheet tr:nth-child(even) td{background:#edf0f2}
+  .print .sheet tr:nth-child(odd) td{background:white}
+  .print .sheet :is(td,th):first-child{width:31%;text-align:left;padding-left:3mm}
+  .print .sheet td:first-child{font-weight:550}
+  .print .sheet :is(td,th):last-child{width:14%;font-weight:700}
+  .print .sheet .result{font-size:10.5pt;border-left:.6pt solid #c9d4dd}
+  .print .index{display:inline-block;min-width:6mm;margin-right:1mm;font-size:7.5pt;font-weight:400;color:#536579}
+  .print .simple :is(td,th):first-child{width:78%}
+  .print .simple :is(td,th):last-child{width:22%}
+  .print .simple td{font-size:10pt;padding:3mm}
+  .print .individual :is(td,th):last-child{width:24%}
+  .print .weekly :is(th,td):first-child{width:24%}
+  .print .weekly :is(th,td):nth-child(2){width:17%}
+  .print .weekly :is(th,td):nth-child(3){width:15%}
+  .print .roll-report :is(th,td){padding:2mm .8mm;font-size:8.5pt}
+  .print .roll-report :is(th,td):nth-last-child(2){width:10%}
+  .print .attendance-graphic{display:flex;align-items:center;gap:7mm;border:1px solid #cbd7e0;border-radius:3mm;padding:4mm 6mm;break-inside:avoid}
+  .attendance-graphic>svg{width:32mm;height:32mm;flex-shrink:0}
+  .distribution{flex:1}
+  .distribution-row{display:grid;grid-template-columns:3mm 1fr 9mm 17mm;align-items:center;gap:2mm;padding:1.4mm 0;font-size:9pt}
+  .distribution-row svg{width:3mm;height:3mm}
+  .print .distribution-row small,.distribution-row strong{text-align:right}
+  .print .attendance-graphic small{color:#4b5f6d;font-size:8pt}
+  .print .attendance-rate{width:46mm;text-align:center;border-left:1px solid #cbd7e0;padding-left:4mm}
+  .attendance-rate strong{display:block;color:#076859;font-size:18pt;margin:1mm 0}
+}

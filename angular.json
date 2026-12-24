@@ -15,8 +15,14 @@
             "browser": "src/main.ts",
             "index": "src/index.html",
             "tsConfig": "tsconfig.json",
+            "assets": [
+              {"glob": "*.png", "input": "src/brand", "output": "brand"},
+              {"glob": "128x128.png", "input": "src-tauri/icons", "output": "brand"},
+              {"glob": "32x32.png", "input": "src-tauri/icons", "output": "brand"}
+            ],
             "styles": [
-              "src/styles.css"
+              "src/styles.css",
+              "src/print.css"
             ],
             "outputPath": "dist/signa"
           }

@@ -1,0 +1,109 @@
+@let d=design();
+<div class="plan">
+  <div class="distribution">
+    <div class="allocation">
+      <span class="eyebrow">{{cutName()}}</span>
+      <strong>{{percent(d.total)}} <small>de 100 %</small></strong>
+      <div class="rail" aria-hidden="true">
+        @for(g of d.live;track g.id){<span [style.width.%]="g.weight" [style.background]="colors[$index%colors.length]"></span>}
+        @if(d.attendanceWeight){<span [style.width.%]="d.attendanceWeight" class="attendance-fill"></span>}
+      </div>
+      <span [class.full]="!d.remaining" aria-live="polite">{{balance(d.total)}}</span>
+    </div>
+    @if(d.attendanceEnabled){
+      <div class="attendance-share">
+        <label>
+          <span><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-calendar"/></svg>Asistencia (%)</span>
+          <input type="number" min="0" max="100" step="any" [(ngModel)]="d.attendanceWeight" aria-describedby="attendance-hint">
+        </label>
+        <small id="attendance-hint">{{d.attendanceWeight?'Se incluye en la nota del corte.':'Con 0 % la nota es informativa.'}}</small>
+      </div>
+    }
+    <div class="entries">
+      @for(g of d.live;track g.id){
+        <button class="entry" [attr.aria-pressed]="g.id===d.selected" (click)="d.selected=g.id">
+          <i [style.background]="colors[$index%colors.length]"></i>
+          <span>{{g.name || 'Sin título'}}<small>{{g.direct||!g.subs.length?'Nota directa':g.weighted?'Porcentajes internos':'Promedio simple'}}</small></span>
+          <b>{{g.weight??'—'}} %</b>
+        </button>
+      }
+      <button class="wide add" (click)="d.add()"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg> Nueva actividad</button>
+      @if(d.retired.length){
+        <details><summary>Retiradas ({{d.retired.length}})</summary>
+          @for(g of d.retired;track g.id){
+            <div class="recover">{{g.name}}<button class="link" (click)="d.restore(g)">Recuperar</button></div>
+          }
+        </details>
+      }
+    </div>
+  </div>
+  <div class="editor">
+    @if(d.current;as g){
+      <div class="line">
+        <h3>Configurar actividad</h3>
+        <button class="small danger" (click)="d.retire(g)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bin"/></svg> Retirar</button>
+      </div>
+      <div class="pair">
+        <label>Nombre<input [(ngModel)]="g.name" maxlength="240" (focus)="$any($event.target).select()"></label>
+        <label>Peso del corte (%)<input type="number" min="0" max="100" step="any" [(ngModel)]="g.weight"></label>
+      </div>
+      @if(!g.weight){<p>Con 0 % se conservan las notas sin sumar puntos. Para darle peso, ajusta también las otras actividades.</p>}
+      <h4>¿Cómo vas a calificar?</h4>
+      <div class="methods" role="group" aria-label="Forma de calificar">
+        @for(m of methods;track m.key){
+          <button [attr.aria-pressed]="d.mode===m.key" (click)="d.setMode(m.key)">
+            <span class="radio"></span>{{m.name}}<small>{{m.hint}}</small>
+          </button>
+        }
+      </div>
+      @if(d.mode==='direct'){
+        <div class="explainer"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chart"/></svg> <div><b>Aporte al corte · {{g.weight}} %</b>
+          <p>Escribe una nota de 0 a 5 por estudiante en la columna de esta actividad.</p>
+          @if(g.subs.length){<small>Las subactividades se conservan. Vuelve a un promedio para usarlas.</small>}
+        </div></div>
+      }@else{
+        <div class="line">
+          <h4>Subactividades</h4>
+          @if(g.weighted){<span class="tag">{{balance(subtotal)}}</span>}
+        </div>
+        <div class="parts" [class.weighted]="g.weighted">
+          <small>Nombre</small>@if(g.weighted){<small>% interno</small>}<small>Aporte al corte</small><span></span>
+          @for(part of g.subs;track part.id){
+            @if(!part.removed){
+              <input [(ngModel)]="part.name" [attr.aria-label]="'Subactividad '+($index+1)" maxlength="240">
+              @if(g.weighted){<input type="number" min="0" max="100" step="any" [(ngModel)]="part.weight" [attr.aria-label]="'Peso interno de '+part.name">}
+              <b>{{percent(d.impact(part))}}</b>
+              <button class="small" [attr.aria-label]="'Retirar '+part.name" title="Retirar subactividad" (click)="part.removed=true"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bin"/></svg></button>
+            }
+          }
+        </div>
+        <button class="link" (click)="d.addPart()"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg> Añadir subactividad</button>
+        @for(part of g.subs;track part.id){
+          @if(part.removed){<div class="recover">{{part.name}}<button class="link" (click)="part.removed=false">Recuperar</button></div>}
+        }
+        <p>El peso de la actividad se reparte entre los trabajos activos. Cambiar de método conserva las notas.</p>
+      }
+    }@else{
+      <div class="start">
+        <span class="tile"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"/></svg></span>
+        @if(d.attendanceWeight===100){
+          <h3>Asistencia · 100 %</h3>
+          <p>La nota del corte depende de la asistencia. Puedes reducir su peso para incluir otras actividades.</p>
+        }@else{
+          <h3>¿Qué vas a evaluar?</h3>
+          <p>Elige un punto de partida. Puedes cambiar el nombre, el porcentaje y la forma de calificar.</p>
+        }
+        <div class="actions">
+          @for(name of ['Parcial','Talleres','Proyecto'];track name){
+            <button (click)="d.add(name)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg> {{name}}</button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>
+<div class="end">
+  <small role="status" [class.warn]="d.problem">{{d.problem || (d.live.length||d.attendanceWeight?'Listo para aplicar al corte.':'Sin actividades, el corte queda sin configurar.')}}</small>
+  <button (click)="cancelled.emit()">Cancelar</button>
+  <button class="primary" [disabled]="!!d.problem" (click)="commit.emit()"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check"/></svg> Guardar actividades</button>
+</div>

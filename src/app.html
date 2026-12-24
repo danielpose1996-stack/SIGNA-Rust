@@ -1,208 +1,501 @@
-<div class="shell" [style.--accent]="data.settings.color || '#165f57'">
+<svg class="symbols" aria-hidden="true"><defs>
+  <path id="i-cap" d="M1 9 12 3l11 6-11 6L1 9Zm4 2.3v5.3q7 6 14 0v-5.3M22 10v7"/>
+  <path id="i-home" d="M2 11 12 2l10 9M5 9v12h5v-7h4v7h5V9"/>
+  <path id="i-book" d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/>
+  <path id="i-edit" d="m4 16 13-13q1-1 3 1t1 3L8 20l-5 1 1-5Zm10-10 4 4"/>
+  <path id="i-backup" d="M3 8h18v13H3zM5 8V4h14v4M12 10v7m-3-3 3 3 3-3"/>
+  <path id="i-refresh" d="M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6m-5 5a8 8 0 0 0 14 4l3-3m0 6v-6h-6"/>
+  <path id="i-user" d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2q0-5 8-5t8 5v2"/>
+  <path id="i-people" d="M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM2 20q0-6 7-6t7 6m1-15a3 3 0 0 1 0 6m1 3q4 1 4 6"/>
+  <path id="i-plus" d="M12 5v14M5 12h14"/>
+  <path id="i-close" d="M6 6l12 12M6 18 18 6"/>
+  <path id="i-right" d="m9 5 7 7-7 7"/>
+  <path id="i-chart" d="M4 20v-6m5 6V8m6 12V3m5 17V10"/>
+  <path id="i-calendar" d="M3 5h18v16H3zM3 10h18M8 3v4m8-4v4m-7 8 2 2 4-4"/>
+  <path id="i-grid" d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/>
+  <path id="i-search" d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/>
+  <path id="i-bin" d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15m-9 4v7m4-7v7"/>
+  <path id="i-copy" d="M8 8h13v13H8zM4 16H3V3h13v2"/>
+  <path id="i-file" d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h6"/>
+  <path id="i-folder" d="M2 5h8l2 2h10v13H2z"/>
+  <path id="i-clock" d="M4 10a8.5 8.5 0 1 1 0 5m-2-10v6h6m4-4v6l3 2"/>
+  <path id="i-check" d="m5 12 5 5 9-10"/>
+  <path id="i-lock" d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/>
+  <path id="i-save" d="M4 3h13l4 4v14H4zM8 3v6h8V3M8 21v-7h9v7"/>
+  <path id="i-sliders" d="M3 7h4m5 0h9M3 17h10m5 0h3M7 5h5v4H7zm6 10h5v4h-5z"/>
+</defs></svg>
+<div class="shell" [style]="theme">
 <aside>
-  <h1><span>{{data.settings.icon || 'Σ'}}</span> SIGNA</h1>
-  <small>{{data.settings.teacher || 'Gestión académica'}}</small>
-  <label>Período<select [ngModel]="termId" (ngModelChange)="chooseTerm($event)" [disabled]="busy()">
-    @for(t of data.terms;track t.id){<option [value]="t.id">{{t.year}} · {{t.half}}</option>}
-  </select></label>
-  <label>Materia<select [ngModel]="courseId" (ngModelChange)="openCourse($event)" [disabled]="busy()">
-    @for(c of courses;track c.id){<option [value]="c.id">{{c.name}} {{c.section}}</option>}
-  </select></label>
-  <nav>@for(p of pages; track p){
-    <button [class.current]="page===p" [disabled]="busy() || (!selected && p!=='Inicio' && p!=='Ajustes')" (click)="go(p)">{{p}}</button>
-  }</nav>
+  <div class="brand"><h1><img class="brand-icon" src="brand/128x128.png" alt=""> SIGNA</h1><p>Sistema Integral de Gestión de Notas y Asistencias</p></div>
+  <nav aria-label="Principal">
+    <button [class.current]="page==='Inicio'" [disabled]="!canEdit" (click)="go('Inicio')"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-home"/></svg>Inicio</button>
+    <button [class.current]="page==='Mis Materias'" [disabled]="!canEdit" (click)="go('Mis Materias')"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"/></svg>Mis Materias</button>
+    <button [class.current]="academic" [disabled]="!canEdit || !openedId" (click)="go('Notas')" title="Abre una materia para consultar sus notas"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-edit"/></svg>Notas y Asistencias</button>
+    <button [class.current]="page==='Respaldos'" [disabled]="!canEdit" (click)="go('Respaldos')"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-backup"/></svg>Respaldos</button>
+  </nav>
+  <div class="bottom">
+    @if(notice()){<div class="backup-hint" role="status">{{notice()}}</div>}
+    <button class="updates" [disabled]="!canEdit" (click)="openPanel('versiones',modal)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-clock"/></svg>Buscar actualizaciones</button>
+    <button class="profile" [disabled]="!canEdit" (click)="openPanel('perfil',modal)">
+      <span class="avatar"><img [src]="avatar(panel()==='perfil' ? appearance.icon : data.settings.icon).src" alt=""></span>
+      <span>{{data.settings.teacher || 'Docente'}}<small>Personalizar apariencia</small></span><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg>
+    </button>
+  </div>
 </aside>
-<main>
-<header><div><small>{{selected?.name || 'Espacio docente'}}</small><h2>{{page}}</h2></div>
-  <button [disabled]="busy()" (click)="reload()">Actualizar</button>
-  <button class="primary" [disabled]="!canEdit || !changed" (click)="save()">Guardar cambios</button>
-</header>
-<div aria-live="polite" class="status">{{busy()?'Procesando…':message()}} {{notice()}} @if(ready && changed){ · Hay cambios sin guardar}</div>
-<fieldset [disabled]="!canEdit">
-@if(page==='Inicio'){
-  <section><h3>Períodos académicos</h3>
-  <div class="row"><label>Año<input type="number" min="1" max="9999" [(ngModel)]="year"></label>
-  <label>Semestre<select [(ngModel)]="half"><option [ngValue]="1">1</option><option [ngValue]="2">2</option></select></label>
-  <button class="primary" (click)="newTerm()">Crear semestre</button>
-  @if(term){<button class="danger" (click)="removeTerm()">Eliminar semestre seleccionado</button>}</div></section>
-  @if(term){
-    <section><h3>{{editingCourse.cuts.length?'Editar materia':'Agregar materia'}}</h3>
-    <div class="row">
-    <label>Período<select [(ngModel)]="editingCourse.term"><option value="">Actual</option>
-      @for(t of data.terms;track t.id){<option [value]="t.id">{{t.year}} · {{t.half}}</option>}
-    </select></label>
-    <label>Código<input [(ngModel)]="editingCourse.code"></label>
-    <label>Nombre<input [(ngModel)]="editingCourse.name"></label>
-    <label>Escuela<input [(ngModel)]="editingCourse.school"></label>
-    <label>Grupo o sección<input [(ngModel)]="editingCourse.section"></label>
-    @if(copied.length){<label><input type="checkbox" [(ngModel)]="useCopy"> Pegar parámetros</label>}
-    <button class="primary" (click)="addCourse()">Guardar materia</button></div></section>
-    <label>Buscar materias de un estudiante<input type="search" [(ngModel)]="search" placeholder="Nombre o apellido"></label>
-    @for(c of filtered;track c.id){
-      <section><h3>{{c.code}} · {{c.name}} {{c.section}}</h3>
-      <p>{{c.school}} · {{c.students.length}} estudiantes · {{c.cuts.length}} cortes</p>
-      <div class="row"><button class="primary" (click)="openCourse(c.id)">Abrir</button><button (click)="editCourse(c)">Editar</button>
-      <button (click)="copy(c)">Copiar parámetros</button><button class="danger" (click)="removeCourse(c)">Eliminar</button></div>
-      <div class="cards">@for(k of c.cuts;track k.id){
-        @let r=stats(c,k);
-        <article><strong>{{k.name}}</strong>
-        @if(!valid(active(k.groups))){<p>Configura las actividades del corte.</p>}@else{
-          <h3>{{fmt(r.average)}} / 5,0</h3>
-          <p>{{r.complete}} completos · {{r.pending}} pendientes</p>
-          <small>Mín. {{fmt(r.low)}} · Máx. {{fmt(r.high)}}</small>
-        }</article>
-      }</div><small>Los pendientes aportan cero al cálculo. Consulta la final en Nota consolidada.</small></section>
-    }@empty{<p>No se encontraron materias en este período.</p>}
-  }
-}
-@if(page==='Ajustes'){
-  <section><h3>Apariencia</h3><div class="row">
-    <label>Docente<input [(ngModel)]="data.settings.teacher"></label>
-    <label>Icono<select [(ngModel)]="data.settings.icon">@for(icon of ['Σ','◆','✦','◎'];track icon){<option>{{icon}}</option>}</select></label>
-    <label>Color principal<input type="color" [(ngModel)]="data.settings.color"></label>
-    <label><input type="checkbox" [(ngModel)]="data.settings.scale"> Colorear definitivas por rendimiento</label>
-  </div></section>
-  <section><h3>Respaldos locales</h3><p>{{folder || 'Selecciona una carpeta para las copias automáticas y manuales.'}}</p>
-    <p>Las copias nuevas se guardan sin cifrar. Protege el acceso a la carpeta. Solo se restauran copias de esta versión Rust.</p>
-    <div class="row"><button (click)="storage('choose_folder')">Elegir carpeta</button>
-    <button [disabled]="!folder" (click)="storage('backup')">Crear copia manual</button>
-    <button [disabled]="!folder" (click)="storage('restore')">Restaurar copia</button></div>
-  </section>
-  <section><h3>Aplicación</h3><p>El catálogo, las preferencias y las copias se guardan fuera del instalador. La actualización requiere conexión.</p>
-    <div class="row"><button (click)="update()">Buscar actualizaciones</button>
-    <button class="danger" (click)="storage('clear_local')">Limpiar datos de este equipo</button></div>
-  </section>
-}
-@if(selected;as c){
-  @if(page==='Estudiantes'){
-    @if(!plan.length){
-    <section><h3>Datos del estudiante</h3><div class="row">
-      <label>Nombre completo<input maxlength="240" [(ngModel)]="editingStudent.name"></label>
-      <label>Documento<input maxlength="80" [(ngModel)]="editingStudent.document"></label>
-      <label>Teléfono<input type="tel" maxlength="40" [(ngModel)]="editingStudent.phone"></label>
-      <label>Correo<input type="email" maxlength="254" [(ngModel)]="editingStudent.email"></label>
-      <button class="primary" (click)="addStudent()">Guardar estudiante</button><button (click)="editStudent()">Cancelar</button>
-    </div></section>
-    <section><h3>Agregar una lista</h3><div class="row">
-      <label>Excel de UNIPAZ · XLSX<input #file type="file" accept=".xlsx" (change)="excel(file)"></label>
-      <label>Un nombre por línea<textarea [(ngModel)]="list"></textarea></label>
-      <button [disabled]="!list.trim()" (click)="pasteStudents()">Vista previa</button>
-    </div></section>
-    }@else{
-    <section><h3>Vista previa · {{accepted}} de {{plan.length}} registros aplicables</h3>
-      <p>Las actualizaciones conservan el nombre registrado y los contactos que no se suministraron.</p>
-      <div class="scroll"><table><thead><tr><th>Fila</th><th>Nombre</th><th>Documento</th><th>Teléfono</th><th>Correo</th><th>Acción</th></tr></thead>
-      <tbody>@for(r of plan;track r.row){
-        <tr><td>{{r.row}}</td><td>{{r.student.name}}</td><td>{{r.student.document}}</td><td>{{r.student.phone}}</td><td>{{r.student.email}}</td>
-        <td>{{r.reason || (r.action==='update'?'Actualizar contactos':'Agregar')}}</td></tr>
-      }</tbody></table></div>
-      <button class="primary" [disabled]="!accepted" (click)="importRows()">Confirmar importación</button>
-      <button (click)="plan=[]">Cancelar</button>
-    </section>}
-  }
-  @if(!['Inicio','Ajustes','Cortes'].includes(page)){
-    <div class="row"><label>Buscar estudiante<input type="search" [(ngModel)]="search" (ngModelChange)="pending=[]"></label><p>{{visible.length}} de {{c.students.length}}</p></div>
-  }
-  @if(page==='Estudiantes' && !plan.length){
-    <section><div class="scroll"><table><thead><tr><th>Nombre</th><th>Documento</th><th>Teléfono</th><th>Correo</th><th>Acciones</th></tr></thead><tbody>
-    @for(s of visible;track s.id){<tr><td>{{s.name}}</td><td>{{s.document}}</td><td><details><summary>Ver</summary>{{s.phone || '—'}}</details></td><td>{{s.email}}</td>
-      <td><button (click)="editStudent(s)">Editar</button><button class="danger" (click)="removeStudent(s)">Eliminar</button></td></tr>}
-    </tbody></table></div><button class="danger" [disabled]="!c.students.length" (click)="removeStudent()">Eliminar toda la lista</button></section>
-  }
-  @if(['Cortes','Notas','Asistencia'].includes(page)){
-    <div class="row"><label>Corte<select [ngModel]="cutId" (ngModelChange)="changeCut($event)">
-      @for(k of c.cuts;track k.id){<option [value]="k.id">{{k.name}} · {{k.weight}} % {{k.locked?'· Bloqueado':''}}</option>}
-    </select></label>
-    @if(page==='Cortes'){<button (click)="addCut()">Añadir corte</button>}
-    @if(cut;as k){<button (click)="k.locked=!k.locked;save()">{{k.locked?'Desbloquear':'Bloquear'}} corte</button>}</div>
-  }
+<main [attr.aria-busy]="busy()">
+  @let dirty=changed;
+  <header>
+    <div class="crumb"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"/></svg>
+      @if(academic){<button class="link" (click)="go('Mis Materias')" [disabled]="busy()">{{destination?'Volver a resultados':'Mis Materias'}}</button><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg><span>{{selected?.name}}</span>}
+      @else{ {{page}} }
+    </div>
+    <div class="actions">
+      @if(busy()){<span role="status" class="muted">Procesando…</span>}
+      @else if(saveError()){<button class="small danger" [title]="saveError()" (click)="flushEdits()">Error al guardar · Reintentar</button>}
+      @else if(saving()||dirty){<span class="saved working" role="status">Guardando…</span>}
+      @else if(ready){<span class="saved"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check"/></svg>Guardado en este equipo</span>}
+      @if(academic){<button class="small" (click)="collapsed=!collapsed">{{collapsed?'Expandir':'Contraer'}} sección</button>}
+    </div>
+  </header>
+  <div class="workspace" [class.academic-work]="academic">
+  @if(!ready){
+    <section class="empty" role="status">
+      @if(busy()){<h2>Abriendo catálogo…</h2><progress aria-label="Cargando"></progress>}
+      @else{<h2>No se pudo abrir el catálogo</h2><p>{{message()}}</p><button class="primary" (click)="reload()">Reintentar</button>}
+    </section>
+  }@else{
+    @if(!academic || !collapsed){
+    <div class="banner" [class.academic-header]="academic">
+      @if(academic && selected;as c){
+        <span class="emblem"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"/></svg></span>
+        <div><h2>{{c.name}}</h2><p>{{c.code}} · {{term?.year}}-{{term?.half}} · {{c.school}} @if(c.section){ · Grupo {{c.section}} }</p></div>
+      }@else{
+        <div><h2>{{page}}</h2><p>@switch(page){
+          @case('Inicio'){Estadísticas de notas por materia y corte académico.}
+          @case('Mis Materias'){Abre una materia o busca a un estudiante para localizarlo en sus cursos.}
+          @case('Respaldos'){Guarda una copia de tu trabajo y recupérala cuando la necesites.}
+        }</p></div>
+      }
+      <svg class="campus" viewBox="0 0 260 86" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+        <circle cx="154" cy="61" r="59" fill="currentColor" opacity=".1" stroke="none"/>
+        <path d="M0 81h260M32 74h216M70 68h148M80 63h128M82 32h124v5H82zM74 28 144 5l70 23H74ZM98 24l46-14 46 14H98ZM144 5V0M47 73V42h34m126 0h35v31M41 39h37m133 0h37M55 48h9v17h-9zm170 0h9v17h-9z"/>
+        @for(x of [88,108,128,151,171,191];track x){<path [attr.transform]="'translate('+x+' 38)'" d="M0 0h9M2 2v20m5-20v20M0 23h9"/>}
+      </svg>
+    </div>}
+    @if(!panel() && message() && message()!=='Cambios guardados.'){<div class="status" role="status">{{message()}}</div>}
+    @if(saveError()){<div class="status danger" role="alert">{{saveError()}}</div>}
+    <fieldset [disabled]="!canEdit">
+    @if(!academic && page!=='Respaldos'){
+      @let looking=page==='Mis Materias' && search.trim().length>0;
+      <div class="bar">
+        <h3>{{page==='Inicio'?'Rendimiento por materia':looking?'Estudiantes del período':'Asignaturas del período'}}</h3>
+        <div class="actions">
+          @if(term){
+            <label class="inline">Período<select [ngModel]="termId" (ngModelChange)="chooseTerm($event)">
+              @for(t of data.terms;track t.id){<option [value]="t.id">{{t.year}}-{{t.half}}</option>}
+            </select></label>
+          }
+          @if(page==='Inicio'){
+            <button (click)="reload()"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-refresh"/></svg>Actualizar</button>
+          }@else if(!looking){
+            @if(term){<button class="danger" (click)="removeTerm()"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bin"/></svg>Eliminar semestre</button>}
+            <button (click)="openPanel('periodo',modal)">Crear semestre</button>
+            @if(term){<button class="primary" (click)="openPanel('materia',modal)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg>Crear materia</button>}
+          }
+        </div>
+      </div>
+      @if(!term || (!courses.length && !looking)){
+        <section class="empty">
+          <span class="illustration"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-cap"/></svg></span>
+          <h3>{{term?'Todavía no hay materias':'Crea tu primer semestre'}}</h3>
+          <p>{{term?'Agrega una materia al período seleccionado para registrar estudiantes, notas y asistencia.':'Elige el año y el semestre para empezar a organizar tus materias.'}}</p>
+          <button class="primary" (click)="openPanel(term?'materia':'periodo',modal)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg>{{term?'Crear materia':'Crear semestre'}}</button>
+        </section>
+      }@else if(page==='Inicio'){
+        <p class="hint">Promedios sobre 5,0. Las notas pendientes aportan 0,0 al cálculo. Consulta la final ponderada en Nota consolidada.</p>
+        <div class="cards">
+          @for(c of courses;track c.id){
+            <section class="subject">
+              <div class="subject-title"><span class="tile"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chart"/></svg></span><h3>{{c.name}}</h3></div>
+              <p class="meta">{{c.code}} · {{term.year}}-{{term.half}} @if(c.section){ · {{c.section}} } · {{c.students.length}} estudiantes</p>
+              @for(k of c.cuts;track k.id){
+                @let r=stats(c,k);
+                @let configured=this.configured(k);
+                <div class="metric">
+                  <div><strong>{{k.name}}</strong><progress max="5" [attr.aria-label]="k.name" [value]="configured?r.average??0:0"></progress><b>{{configured?fmt(r.average):'Sin configurar'}}</b></div>
+                  <small>{{r.complete}} completos · {{r.pending}} pendientes</small>
+                  <small>@if(configured){Mín. {{fmt(r.low)}} · Máx. {{fmt(r.high)}}}@else{Configura el 100 % del corte.}</small>
+                </div>
+              }@empty{<p>Agrega un corte para consultar resultados.</p>}
+              <button class="link" (click)="openCourse(c.id)">Abrir materia <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg></button>
+            </section>
+          }
+        </div>
+      }@else{
+        <section class="searchbox">
+          <label for="period-search">Buscar estudiante en el período</label>
+          <div class="period-query">
+            <span class="search"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-search"/></svg>
+              <input #periodSearch id="period-search" type="search" [ngModel]="search" (ngModelChange)="search=$event;message.set('')"
+                placeholder="Escribe un nombre o apellido…" autocomplete="off" spellcheck="false">
+            </span>
+            @if(looking){
+              <button (click)="search='';message.set('');periodSearch.focus()"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg>Limpiar búsqueda</button>
+            }
+          </div>
+          @if(!looking){<small>Busca por nombre o apellido entre las materias de {{term.year}}-{{term.half}}.</small>}
+        </section>
+        @if(looking){
+          @let results=studentMatches;
+          <p class="match-count" role="status">
+            @if(results.length){{{results.length}} {{results.length===1?'estudiante encontrado':'estudiantes encontrados'}}}
+            @else{No hay coincidencias}
+            · Período {{term.year}}-{{term.half}}
+          </p>
+          @for(person of results;track person.key){
+            <section class="student-match">
+              <div class="match-heading">
+                <span class="tile"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-user"/></svg></span>
+                <h3>{{person.name}}</h3>
+                <span class="tag">{{person.courses.length}} {{person.courses.length===1?'materia':'materias'}}</span>
+              </div>
+              <ul>
+                @for(entry of person.courses;track entry.courseId){
+                  <li class="enrollment-row">
+                    <div class="course-match">
+                      <strong>{{entry.name}}</strong>
+                      <small>Código {{entry.code}}</small>
+                      @if(entry.studentName!==person.name){<small>En la lista figura como {{entry.studentName}}</small>}
+                    </div>
+                    <div><small>Grupo</small><b>{{entry.section || 'Sin grupo'}}</b></div>
+                    <div><small>N.º en lista</small><b>{{entry.position}}</b></div>
+                    <button class="primary" (click)="openEnrollment(entry.courseId,entry.studentId)"
+                      [attr.aria-label]="'Ir al estudiante '+entry.studentName+' en '+entry.name+', código '+entry.code+', puesto '+entry.position">
+                      Ir al estudiante <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg>
+                    </button>
+                  </li>
+                }
+              </ul>
+            </section>
+          }@empty{
+            <section class="empty-match"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-search"/></svg>
+              <span>Prueba con otro apellido o selecciona otro período.</span>
+            </section>
+          }
+        }@else{
+        <div class="cards">
+          @for(c of courses;track c.id){
+            <section class="subject">
+              <div class="subject-title"><span class="tile"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"/></svg></span><h3>{{c.name}}</h3></div>
+              <dl><dt>Código</dt><dd>{{c.code}}</dd><dt>Período</dt><dd>{{term.year}}-{{term.half}}</dd>
+                <dt>Grupo</dt><dd>{{c.section || '—'}}</dd><dt>Escuela</dt><dd>{{c.school}}</dd></dl>
+              <p class="meta">{{c.students.length}} estudiantes · {{c.cuts.length}} cortes</p>
+              <div class="card-actions">
+                <button class="primary" (click)="openCourse(c.id)">Abrir materia</button>
+                <button (click)="editCourse(c);openPanel('editar',modal)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-edit"/></svg>Editar</button>
+                <button class="danger" [attr.aria-label]="'Eliminar '+c.name" (click)="removeCourse(c)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bin"/></svg></button>
+              </div>
+              <button class="wide" (click)="copy(c)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-copy"/></svg>Copiar parámetros</button>
+            </section>
+          }
+        </div>
+        }
+      }
+    }
+    @if(page==='Respaldos'){
+      <section class="safety"><h3><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-backup"/></svg>Protección automática</h3>
+        <p>Los cambios se guardan en este equipo automáticamente. Tras 30 segundos sin editar se crea una copia en tu carpeta. Con edición continua se inicia una copia en dos minutos como máximo.</p>
+        <p>Al cerrar SIGNA se respaldan los cambios pendientes. Sin cambios no se crean copias automáticas.</p>
+        <p>Se conservan las cinco últimas automáticas. Las copias manuales y preventivas se mantienen. Las nuevas copias no están cifradas.</p>
+      </section>
+      <div class="backup-grid">
+        <section><span class="tile"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-folder"/></svg></span><h3>Respaldo local</h3>
+          <p>Cada copia manual incluye la fecha y un nombre único para conservar las anteriores.</p>
+          <article><strong>Carpeta predeterminada</strong><p>{{folder || 'Sin seleccionar'}}</p>
+            <button (click)="storage('choose_folder')">{{folder?'Cambiar carpeta':'Elegir carpeta'}}</button></article>
+          <button class="primary" [disabled]="!folder" (click)="storage('backup')"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-backup"/></svg>Generar respaldo</button>
+        </section>
+        <section><span class="tile"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-clock"/></svg></span><h3>Restaurar una copia</h3>
+          <p>Elige un archivo .aulabk de esta versión Rust. Cierra las demás instancias de SIGNA antes de restaurar.</p>
+          <article><strong>Reemplazo con confirmación</strong><p>Se verifica la copia y se genera un respaldo preventivo antes de reemplazar los datos actuales.</p></article>
+          <button [disabled]="!folder" (click)="storage('restore')">Elegir copia y restaurar</button>
+          @if(!folder){<small>Primero elige una carpeta para la copia preventiva.</small>}
+        </section>
+      </div>
+      <section class="reset bar"><div><h3>Limpiar datos de este equipo</h3><p>Elimina el catálogo y los ajustes locales. Conserva los respaldos y el actualizador.</p></div>
+        <button class="danger" (click)="storage('clear_local')"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bin"/></svg>Limpiar datos de este equipo</button>
+      </section>
+    }
+    @if(academic && selected;as c){
+      <nav class="tabs" aria-label="Vistas de la materia">
+        @for(tab of tabs;track tab){
+          <button [attr.aria-current]="page===tab?'page':null" [class.current]="page===tab" (click)="go(tab)">
+            <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use [attr.href]="'#i-'+['grid','people','chart','calendar'][$index]"/></svg>{{tab}}
+          </button>
+        }
+      </nav>
+      @if(page==='Notas'||page==='Asistencias'||page==='Cortes'){
+        <section class="academic-toolbar" aria-label="Herramientas de la materia">
+          <div class="cut-context">
+            @if(cut;as k){
+              <select aria-label="Corte académico" [ngModel]="cutId" (ngModelChange)="changeCut($event)">
+                @for(item of c.cuts;track item.id){<option [value]="item.id">{{item.name}}</option>}
+              </select>
+              <span class="cut-weight" title="Peso en la nota final">{{k.weight}} %</span>
+              @if(k.locked){<span class="locked" title="Corte bloqueado"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-lock"/></svg> Bloqueado</span>}
+            }@else{<span class="muted">Sin cortes</span>}
+          </div>
+          <div class="action-groups" [class.single]="page==='Cortes'">
+            <signa-action-group label="Corte" icon="sliders" [class.from-start]="page!=='Cortes' && !!cut">
+              @if(page!=='Cortes'){
+                <button (click)="manage('Cortes')"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-sliders"/></svg> Configurar cortes</button>
+              }
+              <button (click)="addCut()"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg> Añadir corte</button>
+              @if(cut;as k){
+                <button [disabled]="k.locked" (click)="openPanel('nombreCorte',modal)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-edit"/></svg> Cambiar nombre</button>
+                <button (click)="toggleLock()"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-lock"/></svg> {{k.locked?'Desbloquear':'Bloquear'}} corte</button>
+              }
+              <button (click)="reload()"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-refresh"/></svg> Actualizar materia</button>
+              @if(cut;as k){
+                <button class="danger separate" [disabled]="k.locked||c.cuts.length<=1" (click)="removeCut()"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bin"/></svg> Eliminar corte</button>
+              }
+            </signa-action-group>
+            @if(page!=='Cortes'){
+              <signa-action-group label="Estudiantes" icon="people">
+                <button (click)="manage('Estudiantes')"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-people"/></svg> Ver lista</button>
+                <button (click)="openPanel('manual',modal)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg> Agregar estudiante</button>
+                <button (click)="openPanel('excel',modal)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-file"/></svg> Importar Excel</button>
+                <button (click)="openPanel('pegar',modal)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-copy"/></svg> Pegar listas</button>
+                <button class="danger separate" [disabled]="!c.students.length" (click)="removeStudent()"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bin"/></svg> Eliminar lista</button>
+              </signa-action-group>
+              @if(cut;as k){
+                @if(page==='Notas'){
+                  <signa-action-group label="Calificaciones" icon="grid" class="highlight">
+                    <button [disabled]="k.locked" (click)="openPanel('actividades',modal)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-sliders"/></svg> Actividades y porcentajes</button>
+                    <button [disabled]="!columns.length||k.locked" (click)="openPanel('notas',modal)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-copy"/></svg> Copiar o pegar notas</button>
+                    <button [disabled]="!targets.length||k.locked" (click)="openPanel('puntos',modal)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg> Bonificación</button>
+                    <button class="separate" (click)="openPanel('pdf',modal)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-file"/></svg> Generar reporte PDF</button>
+                  </signa-action-group>
+                }@else{
+                  <signa-action-group label="Asistencia" icon="calendar" class="highlight">
+                    <button [disabled]="k.locked" (click)="openPanel('semanas',modal)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-calendar"/></svg> Gestionar semanas</button>
+                    <button [disabled]="k.locked" (click)="openPanel('puntajes',modal)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-sliders"/></svg> Nota de asistencia @if(k.enabled){<span class="on" title="Activada"></span>}</button>
+                    <button class="separate" (click)="print('attendanceAll')"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-file"/></svg> PDF general de asistencia</button>
+                  </signa-action-group>
+                }
+              }
+            }
+          </div>
+        </section>
+      }
+      @if(page==='Cortes'||page==='Estudiantes'){
+        <div class="bar"><h3>{{page==='Cortes'?'Configuración de cortes':'Estudiantes'}}</h3>
+          @if(page==='Cortes'){
+            <button class="primary" (click)="addCut()"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg>Añadir corte</button>
+          }
+          <button (click)="returnToTable()">Volver a {{returnPage}}</button>
+        </div>
+      }
+      @if(page==='Asistencias' && cut;as k){
+
+      @let weeks=activeWeeks;
+      @let w=currentWeek;
+      @let totals=summary;
+      @if(w){
+        <section class="roll-panel" aria-label="Resumen de asistencia">
+          <div class="roll-overview" aria-live="polite">
+            <div class="ratio" [title]="totals.percent===null?'Sin registros':fmt(totals.percent)+' %'" [style.--angle]="(totals.percent??0)*3.6+'deg'">
+              <strong>{{totals.percent===null?'—':totals.percent.toFixed(0)+'%'}}</strong>
+            </div>
+            <div class="rate"><h3>Asistencia del corte</h3>
+              <small>{{totals.present}} de {{totals.total}} registros evaluables · {{weeks.length}} {{weeks.length===1?'semana':'semanas'}}</small>
+            </div>
+            <div class="week-stats">
+              <div class="week-pick"><select aria-label="Semana seleccionada" [ngModel]="w.id" (ngModelChange)="weekId=$event">
+              @for(item of weeks;track item.id){<option [value]="item.id">{{$index+1}} · {{item.name}}</option>}
+            </select><small>{{w.kind}} · {{w.date||'Sin fecha'}}</small></div>
+              <span data-state="P"><b>{{totals.marks.P}}</b>Presentes</span>
+              <span data-state="A"><b>{{totals.marks.A}}</b>Ausentes</span>
+              <span data-state="J"><b>{{totals.marks.J}}</b>Justif.</span>
+              <span data-state="T"><b>{{totals.marks.T}}</b>Tarde</span>
+
+              <span><b>{{totals.pending}}</b>Pendientes</span>
+            </div>
+          </div>
+
+        </section>
+      }@else{
+        <section class="empty first-week">
+          <span class="illustration"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-calendar"/></svg></span>
+          <h3>Prepara la lista de asistencia</h3>
+          <p>Crea una semana de clase o de actividades. Puedes empezar con todo el grupo presente y marcar solo las excepciones.</p>
+          <button class="primary" [disabled]="k.locked" (click)="openPanel('semanas',modal)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg> {{k.weeks.length?'Crear o recuperar semana':'Crear primera semana'}}</button>
+        </section>
+      }
+    }
+      @if(page!=='Cortes'){
+        <div class="actions tools">
+          <label class="search"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-search"/></svg><input type="search" aria-label="Buscar estudiante" placeholder="Buscar estudiante…" [(ngModel)]="search" (ngModelChange)="pending=[]"></label>
+          <select class="sort" aria-label="Orden de estudiantes" [ngModel]="order" (ngModelChange)="changeOrder($event)">
+            <option value="entry">Orden de ingreso</option><option value="asc">Nombre A → Z</option><option value="desc">Nombre Z → A</option>
+          </select>
+          <span class="muted">{{visible.length}} de {{c.students.length}}</span>
+          <span class="spacer"></span>
+          @if(page==='Asistencias' && currentWeek){
+            <div class="segment" role="group" aria-label="Vista de asistencia">
+              <button [attr.aria-pressed]="!matrix" (click)="matrix=false"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check"/></svg> Pasar lista</button>
+              <button [attr.aria-pressed]="matrix" (click)="matrix=true"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-grid"/></svg> Todas las semanas</button>
+            </div>
+          }
+          @if(page==='Estudiantes'){
+            <signa-action-group label="Añadir estudiantes" icon="plus" class="highlight">
+              <button (click)="openPanel('manual',modal)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg> Agregar estudiante</button>
+              <button (click)="openPanel('excel',modal)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-file"/></svg> Importar Excel</button>
+              <button (click)="openPanel('pegar',modal)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-copy"/></svg> Pegar listas</button>
+            </signa-action-group>
+            <button class="danger" [disabled]="!c.students.length" (click)="removeStudent()"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bin"/></svg> Eliminar lista</button>
+          }
+        </div>
+        @if(!c.students.length){<div class="status">{{page==='Estudiantes'?'Usa «Añadir estudiantes» para empezar la lista.':'Abre «Estudiantes» para agregar, pegar o importar la lista del curso.'}}</div>}
+        @else if(!visible.length){<div class="status">No hay estudiantes que coincidan con la búsqueda.</div>}
+      }
+      @if(page==='Estudiantes'){
+    <section><div class="scroll"><table #rosterTable><thead><tr><th>Nombre</th><th>Documento</th><th>Teléfono</th><th>Correo</th><th>Acciones</th></tr></thead><tbody>
+    @for(s of visible;track s.id){
+      @let found=destination?.studentId===s.id;
+      <tr [class.student-target]="found" [attr.tabindex]="found?-1:null" [attr.aria-current]="found?'true':null">
+      <td><span class="number">{{$index+1}}</span>{{s.name}}</td><td>{{s.document}}</td><td><details><summary>Ver</summary>{{s.phone || '—'}}</details></td><td>{{s.email}}</td>
+      <td><button (click)="editStudent(s);openPanel('ficha',modal)">Editar</button><button class="danger" (click)="removeStudent(s)">Eliminar</button></td></tr>}
+    </tbody></table></div></section>
+      }
+      @if(!cut && (page==='Notas'||page==='Asistencias')){<section>Abre «Corte» y elige «Configurar cortes» para añadir el primero.</section>}
   @if(page==='Cortes' || page==='Nota consolidada'){
     <section><h3>Peso en la nota final</h3><div class="row">
     @for(k of c.cuts;track k.id){
-      <label>{{k.name}} · %<input type="number" min="0" max="100" [(ngModel)]="k.weight"></label>
+      <label>{{k.name}} · %<input type="number" min="0" max="100" step="any" [ngModel]="k.weight" (ngModelChange)="k.weight=$event;queueEdit()"></label>
     }</div>
     @if(!valid(c.cuts)){<p class="danger">Los cortes deben sumar 100 % para calcular la nota final.</p>}</section>
   }
   @if(cut;as k){
     @if(page==='Cortes'){
-      <fieldset [disabled]="k.locked"><section><div class="row"><label>Nombre del corte<input [(ngModel)]="k.name"></label>
-        <button (click)="addGroup()">Agregar actividad</button><button class="danger" (click)="removeCut()">Eliminar corte</button></div>
-      @if(!valid(active(k.groups))){<p class="danger">Las actividades activas deben sumar 100 %.</p>}
-      @for(g of k.groups;track g.id){
-        <article><div class="row"><label>Actividad<input [(ngModel)]="g.name"></label><label>Peso %<input type="number" [(ngModel)]="g.weight"></label>
-          <button (click)="g.removed=!g.removed">{{g.removed?'Recuperar':'Retirar'}}</button>
-          @if(!g.removed){<button (click)="addSub(g)">Añadir subactividad</button>}
+      <section>
+        <fieldset [disabled]="k.locked">
+          <div class="row cut-tools">
+            <strong>{{k.name}}</strong>
+            <button (click)="openPanel('nombreCorte',modal)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-edit"/></svg> Cambiar nombre</button>
+            <button (click)="openPanel('actividades',modal)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-sliders"/></svg> Actividades y porcentajes</button>
+            <span class="spacer"></span>
+            <button class="danger" [disabled]="c.cuts.length<=1" (click)="removeCut()"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bin"/></svg> Eliminar corte</button>
+          </div>
+        </fieldset>
+        @if(c.cuts.length<=1){<small>La materia debe conservar al menos un corte.</small>}
+        <div class="actions">
+          @if(k.attendanceWeight){<span class="activity">Asistencia · {{k.attendanceWeight}} %</span>}
+          @for(g of active(k.groups);track g.id){<span class="activity">{{g.name}} · {{g.weight}} %</span>}
+          @empty{@if(!k.attendanceWeight){<p>Sin actividades. Configura la evaluación para empezar a calificar.</p>}}
         </div>
-        @if(g.subs.length && !g.removed){
-          <label><input type="checkbox" [(ngModel)]="g.weighted"> Usar porcentajes internos</label>
-          @if(g.weighted && !valid(active(g.subs))){<p class="danger">Los pesos internos deben sumar 100 %.</p>}
-          @for(sub of g.subs;track sub.id){
-            <div class="row"><label>Subactividad<input [(ngModel)]="sub.name"></label>
-            @if(g.weighted){<label>Peso interno %<input type="number" [(ngModel)]="sub.weight"></label>}
-            <button (click)="sub.removed=!sub.removed">{{sub.removed?'Recuperar':'Retirar'}}</button></div>
-          }
-        }</article>
-      }</section></fieldset>
+      </section>
     }
     @if(page==='Notas'){
-      <section><div class="row"><button (click)="print('simple')">PDF simplificado</button><button (click)="print('detail')">PDF detallado</button></div>
-      <fieldset [disabled]="k.locked">
-      <div class="row"><label>Columna<select [(ngModel)]="column" (ngModelChange)="pending=[]"><option value="">Seleccionar</option>
-      @for(item of columns;track item.id){<option [value]="item.id">{{item.name}}</option>}</select></label>
-      <button [disabled]="!column" (click)="copyColumn()">Copiar columna</button>
-      <label><input type="checkbox" [(ngModel)]="everyone" (ngModelChange)="pending=[]"> Asignar a todos, incluidos los ocultos</label>
-      <label>{{everyone?'Nota única':'Una nota por línea'}}<textarea [(ngModel)]="paste" (ngModelChange)="pending=[]"></textarea></label>
-      <button [disabled]="!column" (click)="previewGrades()">Vista previa</button></div>
-      @if(pending.length){<article>@for(r of pending;track r.id){<p>{{studentName(r.id)}} · {{fmt(r.value)}} {{r.replace?'· Reemplazar':''}}</p>}
-      <button (click)="applyGrades()">Aplicar notas</button><button (click)="pending=[]">Cancelar</button></article>}
-      </fieldset>
-      <div class="scroll"><table><thead><tr><th>Estudiante</th>
-      @for(item of columns;track item.id){<th>{{item.name}}</th>}
-      @for(g of k.groups;track g.id){@if(!g.removed){<th>{{g.name}} · {{g.weight}} %</th>}}
-      <th>Definitiva</th><th>Estado</th></tr></thead><tbody>
-      @for(s of visible;track s.id){@let r=grade(k,s.id);
-        <tr><td>{{s.name}}</td>
-        @for(item of columns;track item.id){
-          <td><input class="score" #field [disabled]="k.locked" [attr.aria-label]="s.name+' '+item.name" inputmode="decimal" [value]="k.grades[s.id]?.[item.id] ?? ''" (change)="note(s.id,item.id,field)" (keydown.enter)="field.blur();save()"></td>
-        }
-        @for(g of k.groups;track g.id){@if(!g.removed){<td>{{fmt(groupScore(k,g,s.id))}}</td>}}
-        <td [style.color]="color(r.score)">{{fmt(r.score)}}</td><td>{{r.complete?'Completo':'Pendiente'}}</td></tr>
-      }</tbody></table></div></section>
-      <fieldset [disabled]="k.locked"><section><h3>Bonificación</h3><div class="row">
-      <label>Actividad, promedio o trabajo<select [ngModel]="bonus" (ngModelChange)="editBonus($event)"><option value="">Seleccionar</option>
-        @for(item of targets;track item.id){<option [value]="item.id">{{item.name}}</option>}</select></label>
-      @if(bonus){<label>Puntos para el grupo<input [(ngModel)]="points"></label><button (click)="allBonus()">Sustituir en borrador</button>}</div>
-      @if(bonus){
-       <table><thead><tr><th>Nombre</th><th>Original</th><th>Puntos</th><th>Resultado</th></tr></thead><tbody>
-       @for(s of c.students;track s.id){<tr><td>{{s.name}}</td><td>{{fmt(original(s))}}</td><td><input [(ngModel)]="draft[s.id]"></td><td>{{fmt(adjusted(s))}}</td></tr>}
-       </tbody></table><button (click)="applyBonus()">Guardar bonificación</button><button (click)="editBonus('')">Descartar</button>
-      }</section></fieldset>
+      @let items=columns;
+      @let groups=active(k.groups);
+      <section class="register">
+        @if(!groups.length&&!k.attendanceWeight){<div class="configure"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"/></svg> <span>{{k.locked?'Desbloquea el corte para configurar actividades.':'Configura las actividades del corte para crear las columnas de notas.'}}</span>
+          @if(!k.locked){<button class="link" (click)="openPanel('actividades',modal)">Empezar <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg></button>}
+        </div>}
+        <div class="scroll"><table #rosterTable><thead><tr><th>Nombre completo</th><th>Documento</th><th>Detalles</th>
+          @for(g of groups;track g.id){
+            @if(!g.direct && g.subs.length){
+              @for(item of active(g.subs);track item.id){
+                <th>{{item.name}}<small>{{g.name}}@if(g.weighted){ · {{item.weight}} % interno}</small></th>
+              }
+            }@else{
+              <th>{{g.name}}<small>{{g.weight}} %</small></th>
+            }
+          }
+          @for(g of groups;track g.id){@if(!g.direct && g.subs.length){<th>Promedio {{g.name}}<small>{{g.weight}} %</small></th>}}
+          @if(k.attendanceWeight){<th>Asistencia<small>{{k.attendanceWeight}} % del corte</small></th>}
+          <th>Nota del corte</th><th>Estado</th></tr></thead><tbody>
+          @for(s of visible;track s.id){@let r=grade(k,s.id);
+            @let found=destination?.studentId===s.id;
+            <tr [class.student-target]="found" [attr.tabindex]="found?-1:null" [attr.aria-current]="found?'true':null">
+            <td><span class="number">{{$index+1}}</span>{{s.name}}</td><td>{{s.document || '—'}}</td>
+            <td><button class="small" (click)="editStudent(s);openPanel('ficha',modal)">Ver detalles</button></td>
+            @for(item of items;track item.id){
+              <td><div class="grade-cell">
+                <input class="score" placeholder="—" #field [disabled]="k.locked" [attr.aria-label]="s.name+' '+item.name+' · nota original'" inputmode="decimal"
+                  [value]="k.grades[s.id]?.[item.id] ?? ''" (input)="note(s.id,item.id,field,true)" (change)="note(s.id,item.id,field)" (keydown.enter)="field.blur();flushEdits()">
+                @if(bonusDetail(k,s.id,item);as b){
+                  <button class="bonus-mark" [attr.aria-label]="'Bonificación aplicada en '+item.name+' de '+s.name+' · '+fmt(b.bonus)+' puntos'"
+                    [title]="'Original '+fmt(b.original)+' · Bonificación +'+fmt(b.bonus)+' · Resultado '+fmt(b.result)"
+                    (click)="inspectBonus(s.id,item,modal)">+{{fmt(b.bonus)}}</button>
+                }
+              </div></td>
+            }
+            @for(g of groups;track g.id){@if(!g.direct && g.subs.length){
+              <td><div class="grade-cell">{{fmt(groupScore(k,g,s.id))}}
+                @if(bonusDetail(k,s.id,g);as b){
+                  <button class="bonus-mark" [attr.aria-label]="'Bonificación del promedio '+g.name+' de '+s.name"
+                    [title]="'Original '+fmt(b.original)+' · Bonificación +'+fmt(b.bonus)+' · Resultado '+fmt(b.result)"
+                    (click)="inspectBonus(s.id,g,modal)">+{{fmt(b.bonus)}}</button>
+                }
+              </div></td>
+            }}
+            @if(k.attendanceWeight){<td class="attendance-score">{{fmt(attendance(k,s.id).score)}}</td>}
+            <td><b class="final" [style.color]="color(r.score)">{{fmt(r.score)}}</b></td>
+            <td><span class="tag" [class.done]="r.complete">{{r.complete?'Completo':'Pendiente'}}</span></td></tr>
+          }
+        </tbody></table></div>
+        <div class="summary"><small>Guardado automático · Selecciona +puntos para ver el resultado. Los vacíos aportan 0,0 solo al cálculo.</small>
+          <strong>Promedio del curso · {{configured(k)?fmt(stats(c,k).average):'Sin configurar'}}</strong>
+        </div>
+      </section>
     }
-    @if(page==='Asistencia'){
-      <fieldset [disabled]="k.locked"><section><div class="row">
-      <label>Semana<input [(ngModel)]="editingWeek.name"></label>
-      <label>Tipo<select [(ngModel)]="editingWeek.kind"><option>Clase</option><option>Actividad</option></select></label>
-      <label>Fecha opcional<input type="date" [(ngModel)]="editingWeek.date"></label>
-      <label><input type="checkbox" [(ngModel)]="allPresent"> Presentes al crear</label>
-      <button (click)="addWeek()">Guardar semana</button></div>
-      @for(w of k.weeks;track w.id){<div class="row"><p>{{w.name}} · {{w.kind}} {{w.date}}</p>
-        <button (click)="editWeek(w)">Editar</button><button (click)="w.removed=!w.removed">{{w.removed?'Recuperar':'Retirar'}}</button></div>}
-      <label><input type="checkbox" [(ngModel)]="k.enabled"> Nota informativa de asistencia</label>
-      @if(k.enabled){<div class="row">@for(m of marks;track m){<label>{{m}}<input type="number" min="0" max="5" step="0.1" [(ngModel)]="k.points[m]"></label>}</div>}
-      </section></fieldset>
-      <section><div class="scroll"><table><thead><tr><th>Nombre</th>
-      @for(w of k.weeks;track w.id){@if(!w.removed){<th>{{w.name}} {{w.date}}</th>}}
-      <th>P+T / evaluables</th><th>Porcentaje</th><th>Estado</th><th>Nota</th><th>Detalle</th></tr></thead><tbody>
-      @for(s of visible;track s.id){@let a=attendance(k,s.id);
-        <tr><td>{{s.name}}</td>
-        @for(w of k.weeks;track w.id){@if(!w.removed){
-          <td><select [disabled]="k.locked" [(ngModel)]="w.marks[s.id]" [attr.aria-label]="s.name+' '+w.name">
-          <option value="">—</option>@for(m of marks;track m){<option>{{m}}</option>}<option value="X">Sin clase</option></select></td>
-        }}
-        <td>{{a.present}} / {{a.total}}</td><td>{{fmt(a.percent)}} %</td><td>{{a.status}}</td><td>{{fmt(a.score)}}</td>
-        <td><details><summary>Detalle</summary>P {{a.counts.P}} · A {{a.counts.A}} · J {{a.counts.J}} · T {{a.counts.T}}
-          <button (click)="print('attendance',s.id)">PDF individual</button></details></td></tr>
-      }</tbody></table></div></section>
+    @if(page==='Asistencias' && currentWeek;as current){
+      <section class="register roll" [class.matrix]="matrix"><div class="scroll"><table>
+        <thead><tr><th>Estudiante</th>
+          @if(matrix){
+            @for(w of activeWeeks;track w.id){<th>{{w.name}}<small>{{w.date||w.kind}}</small></th>}
+          }@else{<th>Marca un estado · — para dejar pendiente</th>}
+          <th>Asistencia<small>P + T / evaluables</small></th><th>Estado</th>
+          @if(k.enabled){<th>Nota<small>{{k.attendanceWeight?k.attendanceWeight+' % del corte':'Informativa'}}</small></th>}
+          <th>Detalle</th></tr></thead>
+        <tbody>
+        @for(s of visible;track s.id){
+          @let a=attendance(k,s.id);
+          <tr>
+            <td><div class="person"><span aria-hidden="true">{{s.name.charAt(0).toUpperCase()}}</span>{{s.name}}</div></td>
+            @if(matrix){
+              @for(w of activeWeeks;track w.id){
+                <td><select [disabled]="k.locked" [ngModel]="markOf(w,s.id)" (ngModelChange)="setMark(s.id,$event,w)"
+                  [attr.data-state]="markOf(w,s.id)" [attr.aria-label]="s.name+' · '+w.name">
+                  @for(m of states;track m){<option [value]="m">{{markNames[m]}}</option>}
+                </select></td>
+              }
+            }@else{
+              <td>
+                <div class="marks" role="group" [attr.aria-label]="'Asistencia de '+s.name">
+                  @for(m of states;track m){
+                    <button [disabled]="k.locked" [attr.aria-pressed]="(markOf(current,s.id))===m" [attr.data-state]="m"
+                      [attr.aria-label]="s.name+' · '+markNames[m]" [title]="markNames[m]" (click)="setMark(s.id,m)">
+                      {{m||'—'}}
+                    </button>
+                  }
+                </div>
+              </td>
+            }
+            <td><strong>{{a.percent===null?'—':fmt(a.percent)+' %'}}</strong><small>{{a.present}} / {{a.total}}</small></td>
+            <td><span class="tag" [class.done]="a.percent!==null && a.percent>=75">{{a.status}}</span></td>
+            @if(k.enabled){<td>{{fmt(a.score)}}</td>}
+            <td><button class="small" (click)="personal=s.id;openPanel('historial',modal)" [attr.aria-label]="'Historial de '+s.name"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-clock"/></svg> Historial</button></td>
+          </tr>
+        }
+        </tbody></table></div>
+        <div class="summary">
+          <div class="actions">@for(m of marks;track m){<span class="key" [attr.data-state]="m"><b>{{m}}</b> {{markNames[m]}}</span>}</div>
+          <small>J y pendientes quedan fuera del porcentaje.</small>
+        </div>
+      </section>
     }
   }
   @if(page==='Nota consolidada' || page==='Asistencia consolidada'){
@@ -217,34 +510,295 @@
         @if(page==='Nota consolidada'){@let f=result(s.id);<td [style.color]="color(f.score)">{{fmt(f.score)}}</td><td>{{fmt(f.min)}}</td><td>{{f.status}}</td>}
         @else{<td>{{absences(s.id)}}</td>}</tr>}
     </tbody></table></div></section>
+    @if(page==='Nota consolidada'){
+      @let risks=warnings;
+      <section class="warnings" aria-labelledby="risk-label">
+        <div class="risk-title"><h3 id="risk-label">Alertas tempranas de rendimiento académico</h3><span class="tag">{{risks.length}} en seguimiento</span></div>
+        <p>Con el primer corte se alerta por debajo de 2,00. Cuando ambos tienen notas, se ponderan los dos primeros y se alerta por debajo de 3,00. Los cortes vacíos se excluyen.</p>
+        @if(risks.length){
+          <div class="scroll"><table><thead><tr><th>Estudiante</th><th>Promedio acumulado</th><th>Nivel de riesgo</th></tr></thead><tbody>
+            @for(r of risks;track r.id){
+              <tr><td>{{r.name}}</td><td><strong>{{fmt(r.average)}}</strong>
+                @if(r.provisional){<small class="partial-risk">Provisional · faltan notas</small>}
+              </td><td><span class="risk" [attr.data-risk]="r.level">{{r.level}}</span></td></tr>
+            }
+          </tbody></table></div>
+        }@else{<p class="no-risk">No hay alertas para los estudiantes visibles con cortes evaluados.</p>}
+        <small>El seguimiento preventivo no modifica la nota final. El estado académico se calcula por separado con los cortes completos.</small>
+      </section>
+    }
   }
-}
-</fieldset>
+    }
+    </fieldset>
+  }
+  </div>
+  <footer><span>Datos locales</span><span>{{saveError()?'Guardado pendiente':dirty?'Guardando…':'SIGNA · Gestión académica'}}</span></footer>
 </main>
+<dialog #modal aria-labelledby="panel-title" [class.large]="['actividades','excel','pegar','semanas','puntos','notas'].includes(panel())" (cancel)="$event.preventDefault(); !busy() && closePanel()">
+  <div class="dialog-head"><h2 id="panel-title">{{panelTitles[panel()]}}</h2>
+    <button aria-label="Cerrar" [disabled]="busy()" (click)="closePanel()"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="dialog-body">
+  @if(busy()){<div role="status" class="status">Procesando…</div>}
+  @else if(message()){
+    @if(panel()==='manual'||panel()==='ficha'){
+      <div class="status">
+        <div role="alert">{{message()}}</div>
+        @if(documentConflict;as registered){
+          <div class="row">
+            <strong>{{registered.name}}</strong>
+            @if(panel()==='manual'){
+              <button class="small" (click)="reviewRegisteredStudent()">Revisar ficha existente</button>
+            }
+          </div>
+        }
+      </div>
+    }@else{<div role="status" class="status">{{message()}}</div>}
+  }
+  <fieldset [disabled]="busy()">
+    @if(panel()==='nombreCorte'){
+      <label>Nombre del corte<input maxlength="240" [(ngModel)]="cutName" placeholder="Ej. Período inicial" (keydown.enter)="renameCut()"></label>
+      <p>El nombre aparecerá en notas, asistencias, consolidados y reportes. Los porcentajes y registros se conservan.</p>
+      <div class="end"><button (click)="closePanel()">Cancelar</button><button class="primary" [disabled]="!cutName.trim()" (click)="renameCut()">Cambiar nombre</button></div>
+    }
+    @if(panel()==='bono' && inspected;as detail){
+      <h3>{{detail.title}}</h3>
+      <div class="bonus-values">
+        <div><small>Original</small><b>{{fmt(detail.original)}}</b></div>
+        <div><small>Bonificación</small><b>+{{fmt(detail.bonus)}}</b></div>
+        <div><small>Resultado</small><b>{{fmt(detail.result)}}</b></div>
+      </div>
+      <p>{{detail.original===null?'La calificación continúa pendiente.':'El resultado incluye los puntos y tiene un máximo de 5,00.'}}</p>
+      <div class="end"><button class="primary" (click)="closePanel()">Entendido</button></div>
+    }
+    @if(panel()==='periodo'){
+      <div class="fields">
+        <label>Año<input type="number" min="1" max="9999" [(ngModel)]="year"></label>
+        <label>Semestre<select [(ngModel)]="half"><option [ngValue]="1">1</option><option [ngValue]="2">2</option></select></label>
+      </div>
+      <div class="end"><button (click)="closePanel()">Cancelar</button><button class="primary" (click)="newTerm()">Crear semestre</button></div>
+    }
+    @if(panel()==='editar'||panel()==='materia'){
+      <div class="fields">
+        <label>Período<select [(ngModel)]="editingCourse.term">
+          @if(!editingCourse.term){<option value="">{{term?.year}}-{{term?.half}}</option>}
+          @for(t of data.terms;track t.id){<option [value]="t.id">{{t.year}}-{{t.half}}</option>}
+        </select></label>
+        <label>Código<input class="uppercase" [(ngModel)]="editingCourse.code"></label>
+        <label class="span">Nombre de la materia<input class="uppercase" [(ngModel)]="editingCourse.name"></label>
+        <label>Escuela<input class="uppercase" [(ngModel)]="editingCourse.school"></label>
+        <label>Grupo o sección (opcional)<input class="uppercase" [(ngModel)]="editingCourse.section"></label>
+      </div>
+      @if(copied.length && panel()==='materia'){<label><input type="checkbox" [(ngModel)]="useCopy"> Pegar parámetros de la materia copiada</label>}
+      <div class="end"><button (click)="closePanel()">Cancelar</button><button class="primary" (click)="addCourse()">Guardar materia</button></div>
+    }
+    @if(panel()==='perfil'){
+      <div class="fields">
+        <label class="span">Nombre del docente<input placeholder="Opcional" [(ngModel)]="appearance.teacher"></label>
+        <label>Color principal<input type="color" [ngModel]="accent" (ngModelChange)="appearance.color=$event"></label>
+        <label>Color hexadecimal<input maxlength="7" [(ngModel)]="appearance.color"></label>
+        <fieldset class="span profile-choices">
+          <legend>Icono del perfil</legend>
+          <div>
+            @for(item of avatars;track item.id){
+              <button type="button" [attr.aria-pressed]="avatar(appearance.icon).id===item.id" (click)="appearance.icon=item.id">
+                <img [src]="item.src" alt="" width="52" height="52">
+                {{item.label}}
+                @if(avatar(appearance.icon).id===item.id){<span aria-hidden="true">✓</span>}
+              </button>
+            }
+          </div>
+        </fieldset>
+      </div>
+      <label><input type="checkbox" [(ngModel)]="appearance.scale"> Colorear definitivas según rendimiento</label>
+      <p class="legend"><span>Menos de 3,0</span><span>Desde 3,0</span><span>Desde 4,0</span><span>Desde 4,6</span></p>
+      <div class="end"><button (click)="closePanel()">Cancelar</button><button class="primary" (click)="saveAppearance()">Guardar apariencia</button></div>
+    }
+    @if(panel()==='versiones'){
+      <p>Versiones estables del repositorio oficial</p>
+      <div class="fields"><article>Versión actual<h3>{{version() || '…'}}</h3></article>
+        <article>Nueva versión<h3>{{nextVersion() || '—'}}</h3></article></div>
+      <p>El catálogo, las preferencias y las copias se guardan fuera del instalador. La búsqueda requiere conexión y un canal de actualización configurado.</p>
+      <div class="end"><button (click)="closePanel()">Cerrar</button><button class="primary" (click)="update()"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-refresh"/></svg>Buscar actualizaciones</button></div>
+    }
+    @if(selected;as c){
+      @if(panel()==='manual'||panel()==='ficha'){
+        <p>{{c.name}} · Solo el nombre es obligatorio.</p>
+        <div class="fields">
+          <label class="span">Nombre completo<input class="uppercase" maxlength="240" [(ngModel)]="editingStudent.name"></label>
+          <label>Documento<input maxlength="80" [(ngModel)]="editingStudent.document" (ngModelChange)="message.set('')"></label>
+          <label>Celular<input [type]="showPhones||panel()==='manual'?'tel':'password'" autocomplete="off" maxlength="40" [(ngModel)]="editingStudent.phone"></label>
+          <label class="span">Correo electrónico<input type="email" maxlength="254" [(ngModel)]="editingStudent.email"></label>
+        </div>
+        @if(panel()==='ficha'){<label><input type="checkbox" [(ngModel)]="showPhones"> Mostrar celular</label>}
+        <div class="end">
+          @if(panel()==='ficha'){<button class="danger" (click)="removeStudent(editingStudent)">Eliminar estudiante</button>}
+          <button (click)="closePanel()">Cancelar</button><button class="primary" (click)="addStudent()">Guardar estudiante</button>
+        </div>
+      }
+      @if(panel()==='excel'||panel()==='pegar'){
+        <p><strong>{{c.name}}</strong> · {{c.students.length}} estudiantes registrados</p>
+        @if(panel()==='excel'){
+          <label class="upload"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-file"/></svg>Elegir Excel de UNIPAZ · XLSX de hasta 20 MB<input type="file" #file accept=".xlsx" (change)="excel(file)"></label>
+      @if(sheets.length){
+        <div class="row">
+          <label>Hoja<select [ngModel]="sheetIndex" (ngModelChange)="selectSheet($event)">
+            @for(sheet of sheets;track $index){<option [ngValue]="$index">{{sheet.name}}</option>}
+          </select></label>
+          <label>Primera fila de datos<input type="number" min="1" max="10000" [(ngModel)]="mapping.first" (ngModelChange)="remap()"></label>
+        </div>
+        <details [open]="!!mappingError">
+          <summary>Corregir columnas</summary>
+          <div class="row">
+            <label>Nombre y apellidos<select multiple size="5" [(ngModel)]="mapping.names" (ngModelChange)="remap()">
+              @for(col of sheetColumns;track col.id){<option [ngValue]="col.id">{{col.title}}</option>}
+            </select></label>
+            <label>Documento<select [(ngModel)]="mapping.document" (ngModelChange)="remap()">
+              <option [ngValue]="-1">Seleccionar</option>
+              @for(col of sheetColumns;track col.id){<option [ngValue]="col.id">{{col.title}}</option>}
+            </select></label>
+            <label>Correo<select [(ngModel)]="mapping.email" (ngModelChange)="remap()">
+              <option [ngValue]="-1">Sin correo</option>
+              @for(col of sheetColumns;track col.id){<option [ngValue]="col.id">{{col.title}}</option>}
+            </select></label>
+            <label>Teléfono<select [(ngModel)]="mapping.phone" (ngModelChange)="remap()">
+              <option [ngValue]="-1">Sin teléfono</option>
+              @for(col of sheetColumns;track col.id){<option [ngValue]="col.id">{{col.title}}</option>}
+            </select></label>
+          </div>
+          <small>Para combinar varias columnas de nombre, mantén Ctrl en Windows o ⌘ en Mac al seleccionarlas.</small>
+        </details>
+          }
+        }@else{
+          <p>Una persona por línea, siempre en el mismo orden. Deja una línea vacía si falta un dato en una columna opcional.</p>
+          <div class="fields paste-grid">
+            <label>Nombres completos *<textarea rows="5" [(ngModel)]="list" (ngModelChange)="invalidatePaste()"></textarea></label>
+            <label>Documentos<textarea rows="5" [(ngModel)]="documents" (ngModelChange)="invalidatePaste()"></textarea></label>
+            <label>Correos electrónicos<textarea rows="5" [(ngModel)]="emails" (ngModelChange)="invalidatePaste()"></textarea></label>
+            <label>Celulares<textarea rows="5" [(ngModel)]="phones" (ngModelChange)="invalidatePaste()"></textarea></label>
+          </div>
+          <button [disabled]="!list.trim()" (click)="pasteStudents()">Revisar lista</button>
+        }
+        @if(mappingError){<p role="alert" class="danger">{{mappingError}}</p>}
+        @if(plan.length){
+          <div class="bar"><h3>Vista previa · {{plan.length}} filas</h3><label><input type="checkbox" [(ngModel)]="showPhones"> Mostrar celulares</label></div>
+          @if(sheets.length){
+      <p>{{added}} nuevos · {{accepted-added}} contactos por actualizar · {{plan.length-accepted}} omitidos</p>
+      <p>Las actualizaciones conservan el nombre registrado y los contactos que no se suministraron.</p>
+          }
+      <div class="scroll"><table><thead><tr><th>Fila</th><th>Nombre</th><th>Documento</th><th>Teléfono</th><th>Correo</th><th>Acción</th></tr></thead>
+      <tbody>@for(r of plan;track r.row){
+        <tr [class.invalid]="!!r.reason"><td>{{r.row}}</td><td>{{r.student.name}}</td><td>{{r.student.document}}</td><td>{{r.student.phone?(showPhones?r.student.phone:'••••'):'—'}}</td><td>{{r.student.email}}</td>
+        <td>{{r.reason || (r.action==='update'?'Actualizar contactos':'Agregar')}}</td></tr>
+      }</tbody></table></div>
+        }
+        <div class="end import-actions"><button (click)="closePanel()">Cancelar</button>
+          <button class="primary" [disabled]="!accepted" (click)="importRows()">Confirmar importación ({{accepted}})</button>
+        </div>
+      }
+      @if(cut;as k){
+        @if(panel()==='pdf'){
+          <p>Informe de {{k.name}} para toda la materia.</p>
+          <div class="actions"><button (click)="print('simple')">PDF simplificado</button><button class="primary" (click)="print('detail')">PDF detallado</button></div>
+        }
+        @if(panel()==='notas'){
+      <fieldset [disabled]="k.locked">
+      <div class="row"><label>Columna<select [(ngModel)]="column" (ngModelChange)="pending=[]"><option value="">Seleccionar</option>
+      @for(item of columns;track item.id){<option [value]="item.id">{{item.name}}</option>}</select></label>
+      <button [disabled]="!column" (click)="copyColumn()">Copiar columna</button>
+      <label><input type="checkbox" [(ngModel)]="everyone" (ngModelChange)="pending=[]"> Asignar a todos, incluidos los ocultos</label>
+      <label>{{everyone?'Nota única':'Una nota por línea'}}<textarea [(ngModel)]="paste" (ngModelChange)="pending=[]"></textarea></label>
+      <button [disabled]="!column" (click)="previewGrades()">Vista previa</button></div>
+      @if(pending.length){<article>@for(r of pending;track r.id){<p>{{studentName(r.id)}} · {{fmt(r.value)}} {{r.replace?'· Reemplazar':''}}</p>}
+      <button (click)="applyGrades()">Aplicar notas</button><button (click)="pending=[]">Cancelar</button></article>}
+      </fieldset>
+        }
+        @if(panel()==='puntos'){
+          <fieldset [disabled]="k.locked||busy()">
+            <signa-bonus-editor [activities]="targets" [cutName]="k.name" [selectedId]="bonus"
+              [rows]="bonusRows" [(points)]="points" (chosen)="chooseBonus($event)"
+              (changed)="draft[$event.id]=$event.value" (fill)="allBonus()"
+              (commit)="applyBonus()" (discarded)="editBonus('')"/>
+          </fieldset>
+        }
+        @if(panel()==='actividades' && design;as d){
+          <signa-activity-editor [design]="d" [cutName]="k.name" (commit)="applyDesign()" (cancelled)="closePanel()"/>
+        }
+        @if(panel()==='semanas'){
+          <fieldset [disabled]="k.locked" class="week-manager">
+            <div>
+              <div class="actions"><h3>{{k.name}}</h3><span class="tag">{{activeWeeks.length}} de 9 activas</span></div>
+              <p>Retirar una semana conserva sus registros para recuperarlos más adelante.</p>
+              @for(w of activeWeeks;track w.id){
+                <div class="week-line" [class.picked]="editingWeek.id===w.id">
+                  <b>{{$index+1}}</b>
+                  <div><strong>{{w.name}}</strong><small>{{w.kind}} · {{w.date||'Sin fecha'}}</small></div>
+                  <button class="small" (click)="editWeek(w)">Editar</button>
+                  <button class="small" title="Retirar" [attr.aria-label]="'Retirar '+w.name" (click)="toggleWeek(w.id)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bin"/></svg></button>
+                </div>
+              }@empty{<div class="empty-week"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-calendar"/></svg> Aún no hay semanas activas.</div>}
+              @for(w of k.weeks;track w.id){@if(w.removed){
+                <div class="week-line"><div>{{w.name}}<small>Retirada</small></div>
+                  <button class="small" [disabled]="activeWeeks.length>=9" (click)="toggleWeek(w.id)">Recuperar</button>
+                </div>
+              }}
+            </div>
+            <div class="week-form">
+              <div class="actions"><h3>{{isEditingWeek?'Editar semana':'Nueva semana'}}</h3>
+                @if(isEditingWeek){<button class="link" (click)="startWeek()"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg> Nueva</button>}
+              </div>
+              @if(!isEditingWeek && activeWeeks.length>=9){<p>Ya tienes nueve semanas activas. Puedes editar una o retirarla para añadir otra.</p>}
+              @else{
+                <label>Título<input [(ngModel)]="editingWeek.name" maxlength="240"></label>
+                <label>Tipo de semana<select [(ngModel)]="editingWeek.kind"><option>Clase</option><option>Actividad</option></select></label>
+                <label>Fecha opcional<input type="date" [(ngModel)]="editingWeek.date"></label>
+                @if(!isEditingWeek){<label><input type="checkbox" [(ngModel)]="allPresent">Marcar a todo el grupo como presente</label>}
+                <button class="primary wide" [disabled]="!editingWeek.name.trim()" (click)="addWeek()"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check"/></svg> {{isEditingWeek?'Guardar semana':'Crear semana'}}</button>
+              }
+            </div>
+          </fieldset>
+          <div class="end"><button (click)="closePanel()">Cerrar</button></div>
+        }
+        @if(panel()==='puntajes'){
+          <h3>{{k.name}}</h3>
+          <label><input type="checkbox" [(ngModel)]="rubric.enabled" [disabled]="!!k.attendanceWeight">Activar nota de asistencia</label>
+          <p>Se promedian las semanas con P, A, J o T. El porcentaje de asistencia y las faltas se calculan por separado.</p>
+          @if(rubric.enabled){
+            <div class="attendance-policy">
+              @if(k.attendanceWeight){
+                <strong>Asistencia · {{k.attendanceWeight}} % del corte</strong>
+                <p>Para desactivarla, asigna 0 % a Asistencia y reparte el 100 % entre las actividades.</p>
+              }@else{
+                <strong>Informativa · 0 % del corte</strong>
+                <p>Para incluirla en la definitiva, asígnale un peso en Actividades y porcentajes.</p>
+              }
+            </div>
+          }
+          <div class="fields">
+            @for(m of marks;track m){
+              <label>{{markNames[m]}} ({{m}})<input type="number" [disabled]="!rubric.enabled && validRubric" min="0" max="5" step="0.1" [(ngModel)]="rubric.points[m]"></label>
+            }
+          </div>
+          <small>{{validRubric?'Los valores se conservan al desactivar la nota.':'Usa valores entre 0,0 y 5,0.'}}</small>
+          <div class="end">
+            <button (click)="closePanel()">Cancelar</button>
+            @if(rubric.enabled){<button [disabled]="!validRubric||k.locked" (click)="saveAndWeight()">Guardar y ajustar peso</button>}
+            <button class="primary" [disabled]="!validRubric || k.locked" (click)="saveRubric()">Guardar configuración</button>
+          </div>
+        }
+        @if(panel()==='historial'){
+          @let a=attendance(k,personal);
+          <h3>{{studentName(personal)}}</h3>
+          <p>{{k.name}} · {{a.present}} de {{a.total}} evaluables · {{a.percent===null?'Sin registros':fmt(a.percent)+' %'}}</p>
+          <div class="actions">@for(m of marks;track m){<span class="key" [attr.data-state]="m"><b>{{m}}</b> {{markNames[m]}} · {{a.counts[m]}}</span>}</div>
+          <div class="scroll"><table><thead><tr><th>Historial por semana</th><th>Fecha</th><th>Estado</th></tr></thead>
+            <tbody>@for(w of activeWeeks;track w.id){<tr><td>{{w.name}}<small>{{w.kind}}</small></td><td>{{w.date||'—'}}</td><td>{{markNames[markOf(w,personal)]}}</td></tr>}</tbody>
+          </table></div>
+          <div class="end"><button (click)="closePanel()">Cerrar</button><button class="primary" (click)="print('attendance',personal)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-file"/></svg> PDF individual</button></div>
+        }
+      }
+    }
+  </fieldset>
+  </div>
+</dialog>
 </div>
-@if(report && selected;as c){
-<div class="print"><h1>SIGNA · {{c.name}}</h1><p>{{data.settings.teacher}} · {{report==='final'?'Nota consolidada':cut?.name}}</p>
-@if(report==='detail'){<p>Los vacíos aportan 0,0 solo a los cálculos.</p>}
-@if(report==='attendance' && cut;as k){
-  <h2>{{studentName(personal)}}</h2>
-  @for(w of k.weeks;track w.id){@if(!w.removed){<p>{{w.name}} · {{w.date}} · {{w.marks[personal] || 'Pendiente'}}</p>}}
-  @let a=attendance(k,personal);
-  <p>Presentes {{a.counts.P}} · Ausentes {{a.counts.A}} · Justificadas {{a.counts.J}} · Tardes {{a.counts.T}} · {{fmt(a.percent)}} %</p>
-}@else{
-  <table><thead><tr><th>Nombre</th>
-    @if(report==='final'){@for(k of c.cuts;track k.id){<th>{{k.name}} {{k.weight}} %</th>}}
-    @if(report==='detail'){<th>Actividades y trabajos</th>}<th>Definitiva</th></tr></thead><tbody>
-    @for(s of c.students;track s.id){
-      <tr><td>{{s.name}}</td>
-      @if(report==='final'){@for(k of c.cuts;track k.id){<td>{{fmt(grade(k,s.id).score)}}</td>}<td>{{fmt(result(s.id).score)}}</td>}
-      @else { @if(cut;as k){
-        @if(report==='detail'){<td>@for(g of k.groups;track g.id){@if(!g.removed){
-          <p>{{g.name}} ({{g.weight}} %) · {{fmt(groupScore(k,g,s.id))}}</p>
-          @for(x of g.subs;track x.id){@if(!x.removed){<span>{{x.name}} ({{g.weighted?x.weight:fmt(100/active(g.subs).length)}} %) · {{fmt(k.grades[s.id]?.[x.id])}} </span>}}
-        }}</td>}
-        <td>{{fmt(grade(k,s.id).score)}}</td>
-      }}</tr>
-    }</tbody></table>
-}
-</div>
-}

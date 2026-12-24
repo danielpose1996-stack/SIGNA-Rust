@@ -2,6 +2,7 @@
   "name": "signa-rust",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": "^24.15.0"
@@ -9,7 +10,8 @@
   "scripts": {
     "start": "ng serve --host 127.0.0.1",
     "build": "ng build",
-    "test": "node tests/browser.mjs && node --test tests/synthetic.test.mjs tests/desktop.test.mjs tests/core.test.mjs tests/client.test.mjs tests/controller.test.mjs",
+    "test": "node tests/browser.mjs && node --test tests/excel.test.mjs tests/synthetic.test.mjs tests/desktop.test.mjs tests/core.test.mjs tests/client.test.mjs tests/controller.test.mjs tests/icons.test.mjs",
+    "icons": "node scripts/icon.mjs",
     "typecheck": "tsc --noEmit",
     "tauri": "tauri",
     "manifest": "node scripts/manifest.mjs"

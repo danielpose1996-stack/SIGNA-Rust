@@ -1,0 +1,8 @@
+<button #trigger type="button" class="trigger" [attr.aria-expanded]="expanded()" (click)="toggle()">
+  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use [attr.href]="'#i-'+icon()"/></svg>
+  {{label()}}
+  <svg class="ico caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+</button>
+<div class="options" role="group" [attr.aria-label]="label()" [hidden]="!expanded()" (click)="close()">
+  <ng-content/>
+</div>
