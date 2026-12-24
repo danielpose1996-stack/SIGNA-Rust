@@ -113,23 +113,31 @@ fn automatic_rotation_and_recovery_after_io_failure() -> Result<(), String> {
 fn catalog_is_durable_between_processes() -> Result<(), Box<dyn std::error::Error>> {
     const BODY: &str = r##"{"terms":[{"id":"t","year":2026,"half":1}],"courses":[],"settings":{"color":"#CF338E"}}"##;
     const NAME: &str = "catalog-test-17.sqlite";
-    if std::env::var_os("SIGNA_VERIFY_FIXTURE").is_some() {
+    if let Some(chosen) = std::env::var_os("SIGNA_VERIFY_FIXTURE") {
         let path = std::env::current_dir()?.join(NAME);
         assert!(path.is_file());
         let db = store::open(&path)?;
         let state = store::read(&db)?;
         assert_eq!(state.revision, 1);
         assert_eq!(state.body, BODY);
-        assert_eq!(state.folder.as_deref(), std::env::current_dir()?.to_str());
+        let stored = state.folder.as_deref().ok_or("Falta la carpeta guardada")?;
+        assert_eq!(std::ffi::OsStr::new(stored), chosen);
+        assert_eq!(
+            std::fs::canonicalize(stored)?,
+            std::env::current_dir()?.canonicalize()?
+        );
         assert!(!state.pending);
         assert!(store::backup_pending(&db)?.is_none());
         return Ok(());
     }
     let folder = tempfile::tempdir()?;
+    let alias = folder.path().join("alias");
+    std::fs::create_dir(&alias)?;
+    let chosen = alias.join("..");
     let mut db = store::open(&folder.path().join(NAME))?;
     db.execute(
         "INSERT INTO destination VALUES(1,?1)",
-        [folder.path().to_str().unwrap()],
+        [chosen.to_str().ok_or("Ruta de prueba no válida")?],
     )?;
     store::write(&mut db, 0, BODY, store::Mode::Edit)?;
     let copy = store::backup_pending(&db)?.ok_or("Falta la copia inicial")?;
@@ -137,7 +145,7 @@ fn catalog_is_durable_between_processes() -> Result<(), Box<dyn std::error::Erro
     let child = std::process::Command::new(std::env::current_exe()?)
         .args(["--exact", "catalog_is_durable_between_processes"])
         .current_dir(folder.path())
-        .env("SIGNA_VERIFY_FIXTURE", "1")
+        .env("SIGNA_VERIFY_FIXTURE", &chosen)
         .status()?;
     assert!(child.success());
     assert_eq!(store::verify(&folder.path().join(copy))?, BODY);

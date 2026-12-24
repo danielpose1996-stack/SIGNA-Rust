@@ -1,12 +1,12 @@
 name: SIGNA 0.1.0 preliminar de evaluación
 on:
   push:
-    branches: [revision/lote-02]
+    branches: [main]
 permissions:
   contents: read
 jobs:
   verify:
-    if: github.repository == 'danielpose1996-stack/SIGNA-Rust' && github.event.created == true
+    if: github.repository == 'danielpose1996-stack/SIGNA-Rust' && github.event.before == 'ef8b97c2d5c2fcfa37a3b9146c5090a720a4e113'
     uses: ./.github/workflows/verify.yml
     with:
       preview: true

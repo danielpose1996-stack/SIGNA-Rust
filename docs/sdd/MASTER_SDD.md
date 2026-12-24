@@ -175,3 +175,7 @@ Los cambios 0010–0012 mantienen el trabajo y las pruebas en el equipo. Esperar
 ## 20. Excepción para evaluación
 
 [SIGNA-CHG-0024](changes/SIGNA-CHG-0024.md) habilita exclusivamente la entrega preliminar v0.1.0-preview.1 sin firma de distribución, con aviso de riesgo, sumas de comprobación y sin actualización automática. Se conserva el proceso de firma para el canal estable.
+
+## 21. Entrega en la rama principal
+
+[SIGNA-CHG-0025](changes/SIGNA-CHG-0025.md) dirige la entrega autorizada a main y verifica por separado la carpeta que se eligió para respaldos y su ruta física en el proceso de prueba. No se autorizan publicaciones recurrentes en cada commit.

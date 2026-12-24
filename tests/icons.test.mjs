@@ -119,8 +119,9 @@ test('PRE01 y PRE03 una entrega aislada y preliminar, después de toda la matriz
   const path='.github/workflows/preview.yml'
   const yaml=text(path)
   review(path,yaml)
-  assert.match(yaml,/branches: \[revision\/lote-02\]/)
-  assert.match(yaml,/github\.event\.created == true/)
+  assert.match(yaml,/branches: \[main\]/)
+  assert.match(yaml,/github\.event\.before == 'ef8b97c2d5c2fcfa37a3b9146c5090a720a4e113'/)
+  assert.match(text('.github/workflows/verify.yml'),/macos-26, target: aarch64-apple-darwin/)
   assert.match(yaml,/github\.repository == 'danielpose1996-stack\/SIGNA-Rust'/)
   assert.match(yaml,/uses: \.\/\.github\/workflows\/verify.yml/)
   assert.match(yaml,/needs: verify/)
