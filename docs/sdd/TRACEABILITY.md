@@ -125,5 +125,9 @@ Actualizada: 2026-12-22. Fuente: [BASELINE_REQUISITOS.md](BASELINE_REQUISITOS.md
 | SIGNA-CHG-0024 | RF-011 · PRE01–03 · preliminar sin firma | [Registro](changes/SIGNA-CHG-0024.md) · 115 pruebas de cliente | EN_VALIDACION · requiere evidencia de Actions y Releases |
 | SIGNA-CHG-0025 | MAC01, MAIN01 · alias de ruta e integración en main | [Registro](changes/SIGNA-CHG-0025.md) · 115 pruebas de cliente y 23 de Rust locales | EN_VALIDACION · ver ejecución de main |
 | SIGNA-CHG-0027 | RF-011 · UPD27A–E, PRE27 · clave pública y verificación de paquetes | [Registro](changes/SIGNA-CHG-0027.md) · 121 pruebas de cliente y 25 de Rust | EN_VALIDACION · actualización real pendiente |
+| SIGNA-CHG-0028 | RF-011 · REL28A–C · promoción de versiones firmadas | [Registro](changes/SIGNA-CHG-0028.md) · política de entrega | ESPECIFICADO · publicación estable pendiente |
+| SIGNA-CHG-0029 | RF-011 · DOC29A–C · enlace inicial y descargas por equipo | [Registro](changes/SIGNA-CHG-0029.md) · enlaces y regresión de documentación | VALIDADO localmente |
+| SIGNA-CHG-0030 | RF-006 · UI30A · estilos en el editor empaquetado | [Registro](changes/SIGNA-CHG-0030.md) · Angular y WebView2 | VALIDADO localmente con datos sintéticos |
+| SIGNA-CHG-0031 | RF-011 · REL31A–C · versión 0.1.2 | [Registro](changes/SIGNA-CHG-0031.md) · preparación y firma separadas | EN_VALIDACION · firma y promoción pendientes |
 
 Resultados y límites de la iteración en [EVIDENCIA.md](EVIDENCIA.md). Los casos históricos mantienen el estado inicial hasta acreditar el criterio completo.

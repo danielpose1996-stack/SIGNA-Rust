@@ -160,3 +160,22 @@ test('PRE02 selección única, binarios de plataforma y rechazo de sustituciones
     assert.throws(()=>stage('desconocido',dir,out))
   }finally{rmSync(dir,{recursive:true,force:true})}
 })
+
+test('REL31B preparación exclusiva de los seis archivos para firma local',()=>{
+  const path='.github/workflows/candidate.yml'
+  const yaml=text(path)
+  const ci=text('.github/workflows/verify.yml')
+  review(path,file(path))
+  assert.ok(yaml.includes("github.event.before == '8e4a3c79a605f80504bdee085e0df36c520a218c'"))
+  assert.match(yaml,/branches: \[main\]/)
+  assert.match(yaml,/contents: read/)
+  assert.match(yaml,/candidate: true/)
+  assert.match(yaml,/needs: build/)
+  assert.match(yaml,/SIGNA-0\.1\.2-firma/)
+  assert.doesNotMatch(yaml,/secrets\.|write|gh release|continue-on-error|pull_request/)
+  for(const name of ['windows-x86_64.exe','windows-aarch64.exe','darwin-x86_64.app.tar.gz','darwin-aarch64.app.tar.gz','SIGNA-macos-x64.dmg','SIGNA-macos-arm64.dmg'])assert.ok(yaml.includes(name))
+  assert.match(yaml,/diff -u/)
+  assert.match(ci,/inputs.candidate == true/)
+  assert.match(ci,/tar -czf/)
+  assert.match(ci,/node tests\/bonus-ui.mjs/)
+})

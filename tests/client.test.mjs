@@ -231,3 +231,14 @@ test('COR08 ASI09 RIE08 las opciones y el criterio son visibles en sus contextos
   assert.match(html,/attendanceWeight/)
   assert.doesNotMatch(html,/Se usan solo los cortes completos|ni la nota académica/)
 })
+
+test('UI30A Angular recibe el nonce dinámico de estilos de Tauri en producción',()=>{
+  const index=readFileSync('src/index.html','utf8')
+  assert.match(index,/<signa-app\b[^>]*\bngCspNonce="__TAURI_STYLE_NONCE__"/i)
+  const {security}=JSON.parse(readFileSync('src-tauri/tauri.conf.json','utf8')).app
+  assert.match(security.csp,/script-src 'self';/)
+  assert.match(security.csp,/style-src 'self'/)
+  assert.ok(!security.dangerousDisableAssetCspModification)
+  const ci=readFileSync('.github/workflows/verify.yml','utf8')
+  assert.ok(ci.indexOf('node tests/bonus-ui.mjs')>ci.indexOf('npm run build'))
+})

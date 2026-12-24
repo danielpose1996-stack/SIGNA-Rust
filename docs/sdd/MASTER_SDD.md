@@ -183,3 +183,15 @@ Los cambios 0010–0012 mantienen el trabajo y las pruebas en el equipo. Esperar
 ## 22. Cliente preparado para actualizaciones
 
 [SIGNA-CHG-0027](changes/SIGNA-CHG-0027.md) incorpora únicamente la clave pública del titular en la compilación 0.1.1 y exige firma y versión para cada paquete. La primera instalación de esta revisión es manual. La autorización de publicación se limita a v0.1.1-preview.1. Revisar el [procedimiento de entrega](ENTREGA.md) antes de una versión estable.
+
+## 23. Versión principal de descarga y actualización
+
+[SIGNA-CHG-0028](changes/SIGNA-CHG-0028.md) establece que cada versión estable superior sustituye a la anterior como descarga principal y fuente de actualizaciones únicamente tras verificar los cuatro paquetes firmados, latest.json, los instaladores de plataforma y las pruebas de actualización. Marcar como Latest la nueva versión autorizada y conservar el historial de las anteriores. Una preliminar, una firma inválida o una entrega incompleta nunca desplazan la estable.
+
+## 24. Acceso a los instaladores
+
+[SIGNA-CHG-0029](changes/SIGNA-CHG-0029.md) establece que el primer enlace del README abra Releases. Mostrar las descargas por plataforma, el estado de la versión y los avisos de instalación antes de los detalles técnicos. Al cambiar la versión recomendada actualizar todos los enlaces directos y el archivo de sumas.
+
+## 25. Estilos del cliente y entrega 0.1.2
+
+[SIGNA-CHG-0030](changes/SIGNA-CHG-0030.md) exige que Angular utilice la autorización dinámica de estilos de Tauri para conservar la distribución del editor en producción. [SIGNA-CHG-0031](changes/SIGNA-CHG-0031.md) separa la compilación de los cuatro destinos de la firma local y de la promoción de los paquetes verificados a Latest. La excepción a los certificados de plataforma aplica solo a esta entrega.

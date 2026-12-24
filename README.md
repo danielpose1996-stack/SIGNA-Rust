@@ -2,28 +2,40 @@
 
 # SIGNA-Rust
 
-**Sistema Integral de Gestión de Notas y Asistencias** para docentes. Angular presenta las materias, los cortes y los reportes. Rust valida y guarda el catálogo en SQLite local. Tauri integra la ventana y el empaquetado de escritorio.
+## [Descargar SIGNA para Windows y Mac](https://github.com/danielpose1996-stack/SIGNA-Rust/releases)
 
-## Estado de la entrega
+**Sistema Integral de Gestión de Notas y Asistencias** para docentes. Gestiona tus materias, notas y asistencias desde tu equipo.
 
-Código de revisión para Windows 11 y macOS, con objetivos x64 y ARM64. Los paquetes de instalación previstos son EXE por usuario y DMG. Consulta la [matriz por plataforma](docs/sdd/COMPATIBILIDAD_RELEASES.md) antes de considerar una configuración compatible. La compilación por sí sola no demuestra que un instalador funcione en un dispositivo.
+**Versión preliminar [v0.1.1-preview.1](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/tag/v0.1.1-preview.1)** · Usa datos ficticios. Los instaladores aún no cuentan con firma de editor ni notarización. Windows o macOS pueden bloquearlos.
 
-La [versión de evaluación 0.1.1](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/tag/v0.1.1-preview.1) incluye **Buscar actualizaciones**. Para pasar de la preliminar 0.1.0 a esta, respalda el catálogo, cierra SIGNA e instala manualmente el paquete correspondiente una vez. Conserva tus respaldos. No necesitas Node ni Rust para usar el instalador.
+Elige tu equipo en la tabla para descargar directamente el instalador. También puedes abrir [Releases](https://github.com/danielpose1996-stack/SIGNA-Rust/releases) y desplegar **Assets** debajo de la versión.
 
-### Instaladores de evaluación
-
-Los paquetes de **v0.1.1-preview.1** son de prueba con datos ficticios. No cuentan con firma de editor ni notarización. Windows o macOS pueden impedir su instalación. Respeta las políticas del equipo. La [entrega 0027](docs/sdd/changes/SIGNA-CHG-0027.md) incluye la clave pública de verificación de actualizaciones.
-
-Desde el menú lateral, selecciona **Buscar actualizaciones**. El canal requiere internet y una versión estable superior a 0.1.1 con manifiesto firmado por paquete. Si aún no hay una entrega estable, la consulta puede indicar que el canal no está disponible. Al detectar una nueva versión, SIGNA te pedirá confirmación. Los commits y las preliminares quedan fuera del canal. Consulta el [procedimiento de firma y publicación](docs/sdd/ENTREGA.md).
-
-| Equipo | Archivo previsto |
+| Tu equipo | Descarga directa |
 |---|---|
-| Windows 11 Intel o AMD x64 | SIGNA-windows-x64.exe |
-| Windows 11 ARM64 | SIGNA-windows-arm64.exe |
-| Mac con Apple Silicon | SIGNA-macos-arm64.dmg |
-| Mac Intel | SIGNA-macos-x64.dmg |
+| Windows 11 con procesador Intel o AMD | [Descargar para Windows x64 (.exe)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.1-preview.1/SIGNA-windows-x64.exe) |
+| Windows 11 con procesador ARM | [Descargar para Windows ARM64 (.exe)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.1-preview.1/SIGNA-windows-arm64.exe) |
+| Mac con chip de Apple (serie M) | [Descargar para Mac Apple Silicon (.dmg)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.1-preview.1/SIGNA-macos-arm64.dmg) |
+| Mac con procesador Intel | [Descargar para Mac Intel (.dmg)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.1-preview.1/SIGNA-macos-x64.dmg) |
 
-Consulta los [mínimos y pasos de instalación](docs/sdd/ENTREGA.md). Compara el SHA-256 de la descarga con la fila del mismo nombre en `SHA256SUMS.txt`. En PowerShell usa `Get-FileHash -Algorithm SHA256 .\SIGNA-windows-x64.exe` y en macOS `shasum -a 256 SIGNA-macos-arm64.dmg`, sustituyendo el nombre según tu equipo. La suma comprueba integridad, pero no acredita la identidad del editor.
+[Requisitos e instalación](docs/sdd/ENTREGA.md) · [Sumas de verificación SHA-256](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.1-preview.1/SHA256SUMS.txt) · [Compatibilidad por equipo](docs/sdd/COMPATIBILIDAD_RELEASES.md)
+
+## Instalación y actualizaciones
+
+Si usas la preliminar 0.1.0, respalda el catálogo, cierra SIGNA e instala manualmente la versión 0.1.1 una vez. No necesitas Node ni Rust para usar el instalador.
+
+Después, selecciona **Buscar actualizaciones** en el menú lateral. SIGNA requiere internet y una versión estable superior a 0.1.1 con paquetes firmados. Hasta que se publique la primera estable, el canal puede aparecer como no disponible. SIGNA pedirá confirmación antes de instalar.
+
+<details>
+<summary>Cómo verificar el archivo descargado</summary>
+
+Compara el resultado con la fila de tu archivo en `SHA256SUMS.txt`. Sustituye el nombre de ejemplo por el del archivo que descargaste.
+
+- En PowerShell usa `Get-FileHash -Algorithm SHA256 .\SIGNA-windows-x64.exe`.
+- En macOS usa `shasum -a 256 SIGNA-macos-arm64.dmg`.
+
+La suma comprueba la integridad de la descarga. La identidad del editor requiere una firma de distribución.
+
+</details>
 
 ## Primer recorrido con datos ficticios
 
@@ -42,6 +54,8 @@ Consulta los [mínimos y pasos de instalación](docs/sdd/ENTREGA.md). Compara el
 - [Guía de instalación y pruebas](docs/sdd/ENTREGA.md) y [evidencia local](docs/sdd/EVIDENCIA.md).
 
 ## Desarrollo
+
+Angular presenta las materias, los cortes y los reportes. Rust valida y guarda el catálogo en SQLite local. Tauri integra la ventana y el empaquetado de escritorio. La [entrega 0027](docs/sdd/changes/SIGNA-CHG-0027.md) incluye la clave pública de verificación de actualizaciones. Consulta el [procedimiento de firma y publicación](docs/sdd/ENTREGA.md).
 
 ### Revisión local en Windows
 

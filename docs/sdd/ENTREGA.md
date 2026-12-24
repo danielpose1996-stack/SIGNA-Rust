@@ -58,3 +58,12 @@ Con la modificación 0025, el avance autorizado de main desde ef8b97c puede gene
 ## Preliminar con clave pública · 0027
 
 El responsable autorizó v0.1.1-preview.1 para evaluación en las cuatro arquitecturas desde main. El disparador de publicación está limitado al avance desde cadc2b4 y no se usa para publicaciones posteriores. El cliente 0.1.0 no puede actualizarse por sí mismo. La nueva preliminar de instalación manual prepara el canal para una versión posterior firmada, por ejemplo 0.1.2. No publicar la preliminar como estable ni reutilizar el mismo número de versión para intentar actualizar.
+
+## Sustitución de la versión recomendada
+
+Aplicar [SIGNA-CHG-0028](changes/SIGNA-CHG-0028.md) en cada entrega estable.
+
+1. Preparar un borrador con versión superior a la instalada y a la última estable. Conservar el historial de versiones y las etiquetas. Nunca reutilizar una etiqueta para otros binarios.
+2. Verificar los cuatro paquetes de actualización, sus firmas de Tauri con la versión incluida y las URL de latest.json. Verificar aparte las firmas de plataforma, la notarización de Mac, la instalación y la actualización conservando el catálogo, las preferencias y los respaldos.
+3. Si falla algún control, conservar la descarga principal vigente. Si aún no existe una estable aprobada, mantener identificadas las preliminares como pruebas.
+4. Tras autorización de la entrega concreta, promover la nueva estable a Latest. Dirigir la descarga principal del README a la versión estable vigente. Comprobar que /releases/latest y /releases/latest/download/latest.json identifican la misma versión y que cada arquitectura recibe el paquete correcto. Registrar versión, commit, sumas y resultados. La instalación desde SIGNA requiere confirmación del docente.

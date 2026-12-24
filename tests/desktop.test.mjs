@@ -132,15 +132,15 @@ test('UPD27C no crear latest.json con cuatro firmas arbitrarias aunque existan c
   }finally{rmSync(dir,{recursive:true,force:true})}
 })
 
-test('PRE27 versión inicial del actualizador en todos los metadatos y clave presente',()=>{
-  const version='0.1.1'
+test('REL31A PRE27 versión del actualizador en todos los metadatos y clave presente',()=>{
+  const version='0.1.2'
   assert.equal(config('package.json').version,version)
   assert.equal(config('package-lock.json').version,version)
   assert.equal(config('package-lock.json').packages[''].version,version)
   assert.equal(config('src-tauri/tauri.conf.json').version,version)
   assert.ok(readFileSync('src-tauri/Cargo.toml','utf8').includes('version = "'+version+'"'))
-  assert.match(readFileSync('src-tauri/Cargo.lock','utf8'),/name = "signa-rust"\r?\nversion = "0\.1\.1"/)
-  assert.ok(readFileSync('.github/workflows/preview.yml','utf8').includes('v'+version+'-preview.1'))
+  assert.match(readFileSync('src-tauri/Cargo.lock','utf8'),/name = "signa-rust"\r?\nversion = "0\.1\.2"/)
+  assert.ok(readFileSync('.github/workflows/preview.yml','utf8').includes('v0.1.1-preview.1'))
   assert.ok(readFileSync('src-tauri/build.rs','utf8').includes('rerun-if-changed=updater.pub'))
 })
 test('UPD27D la preparación exige el verificador nativo antes de escribir y no admite enlaces',()=>{

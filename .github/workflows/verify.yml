@@ -3,6 +3,9 @@ on:
   workflow_dispatch:
   workflow_call:
     inputs:
+      candidate:
+        type: boolean
+        default: false
       preview:
         type: boolean
         default: false
@@ -46,12 +49,24 @@ jobs:
       - run: npm test
       - run: npm run typecheck
       - run: npm run build
+      - run: node tests/bonus-ui.mjs
       - run: cargo test --manifest-path src-tauri/Cargo.toml --locked --all-features
       - run: cargo test --manifest-path src-tauri/Cargo.toml --locked --example verify_updates
       - run: cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets --all-features -- -D warnings
       - run: npm run tauri -- build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
       - if: inputs.preview == true
         run: node scripts/preview.mjs ${{ matrix.target }}
+      - if: inputs.candidate == true && runner.os == 'macOS'
+        name: Conservar el paquete de actualización de macOS
+        shell: bash
+        run: |
+          set -euo pipefail
+          target='${{ matrix.target }}'
+          root="src-tauri/target/$target/release/bundle/macos"
+          apps=("$root"/*.app)
+          test "${#apps[@]}" -eq 1
+          test -d "${apps[0]}"
+          COPYFILE_DISABLE=1 tar -czf "entrega/darwin-${target%%-*}.app.tar.gz" -C "$root" "$(basename "${apps[0]}")"
       - if: inputs.preview == true
         uses: actions/upload-artifact@v4
         with:

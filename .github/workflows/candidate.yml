@@ -1,0 +1,50 @@
+name: SIGNA 0.1.2 para firma local
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.repository == 'danielpose1996-stack/SIGNA-Rust' && github.event.before == '8e4a3c79a605f80504bdee085e0df36c520a218c'
+    uses: ./.github/workflows/verify.yml
+    with:
+      preview: true
+      candidate: true
+  packages:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installer-*
+          path: packages
+          merge-multiple: true
+      - name: Comprobar los seis paquetes antes de la firma
+        shell: bash
+        working-directory: packages
+        run: |
+          set -euo pipefail
+          mv SIGNA-windows-x64.exe windows-x86_64.exe
+          mv SIGNA-windows-arm64.exe windows-aarch64.exe
+          export LC_ALL=C
+          printf '%s\n' windows-x86_64.exe windows-aarch64.exe darwin-x86_64.app.tar.gz darwin-aarch64.app.tar.gz SIGNA-macos-x64.dmg SIGNA-macos-arm64.dmg | sort > ../expected
+          find . -mindepth 1 -printf '%P\n' | sort > ../actual
+          diff -u ../expected ../actual
+          for file in *; do
+            test -f "$file" && test -s "$file" || exit 1
+            test ! -L "$file"
+          done
+          for file in darwin-*.app.tar.gz; do
+            tar -tzf "$file" > ../entries
+            grep -Eq '^[^/]+\.app/Contents/Info\.plist$' ../entries
+            grep -Eq '^[^/]+\.app/Contents/MacOS/[^/]+$' ../entries
+          done
+          sha256sum *
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SIGNA-0.1.2-firma
+          path: packages/
+          if-no-files-found: error
+          retention-days: 5
+          compression-level: 0

@@ -35,7 +35,7 @@ export function review(path,bytes,mode='100644') {
     }
     return
   }
-  const allowed=/^(?:(?:docs\/sdd\/(?:changes\/)?[\w-]+\.md)|(?:(?:AGENTS|README)\.md)|\.gitignore|\.github\/workflows\/(?:verify|preview)\.yml|(?:package(?:-lock)?|tsconfig|angular)\.json|(?:scripts|tests)\/[\w.-]+\.(?:mjs|ps1)|src\/[\w.-]+\.(?:ts|mjs|css|html)|src-tauri\/(?:Cargo\.(?:toml|lock)|build\.rs|tauri\.conf\.json|release\.json|installer\/hooks\.nsh|examples\/verify_updates\.rs|capabilities\/main\.json|(?:src|tests)\/[\w-]+\.(?:rs|sql)))$/
+  const allowed=/^(?:(?:docs\/sdd\/(?:changes\/)?[\w-]+\.md)|(?:(?:AGENTS|README)\.md)|\.gitignore|\.github\/workflows\/(?:verify|preview|candidate)\.yml|(?:package(?:-lock)?|tsconfig|angular)\.json|(?:scripts|tests)\/[\w.-]+\.(?:mjs|ps1)|src\/[\w.-]+\.(?:ts|mjs|css|html)|src-tauri\/(?:Cargo\.(?:toml|lock)|build\.rs|tauri\.conf\.json|release\.json|installer\/hooks\.nsh|examples\/verify_updates\.rs|capabilities\/main\.json|(?:src|tests)\/[\w-]+\.(?:rs|sql)))$/
   if((!icons.has(path) && !allowed.test(path) && path!=='Iniciar-SIGNA.cmd' && path!=='LICENSE') || path.includes('.local.')) throw Error('Ruta fuera de revisión: '+path)
   if(mode!=='100644') throw Error('Modo inesperado: '+path)
   if(icons.has(path)){

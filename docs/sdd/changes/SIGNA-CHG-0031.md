@@ -1,0 +1,17 @@
+# SIGNA-CHG-0031 — Entrega de la corrección visual por el actualizador
+
+24/12/2026 · RF-011, RNF-009 · G1
+
+El titular confirma la instalación 0.1.1 y autoriza actualizar desde SIGNA a 0.1.2 mediante una publicación Latest con firma de Tauri tras sus pruebas automáticas y la firma local del titular. Excepción exclusiva a la exigencia de certificados de plataforma para esta entrega. Se advertirá que no hay certificados de distribución Windows y Apple ni notarización y que el sistema puede bloquear el instalador. No se cambian las otras exigencias para futuras entregas.
+
+- REL31A. Compilar desde main la misma versión 0.1.2 en npm, Tauri y Cargo con los cambios 0028–0030. Ejecutar contratos, compilación de producción, control de estilos, pruebas de almacenamiento y verificación de entregas. Preparar los dos NSIS con los nombres del manifiesto, los dos DMG de instalación y los dos .app.tar.gz de actualización con raíz .app y permisos conservados. El cliente anterior debe aceptar la versión superior únicamente tras confirmación y respaldo. Comprobar que un fallo no reinicie ni modifique el catálogo.
+- REL31B. Separar la compilación de la publicación. El único push de preparación desde 8e4a3c7 produce un artefacto temporal de Actions con exactamente seis archivos. Nunca publicar en Latest desde la compilación. Aislar la clave privada y la contraseña en el equipo del titular. Verificar el SHA-256 de la descarga antes de extraer o firmar y contrastar los nombres exactos. No ejecutar los instaladores durante este proceso.
+- REL31C. El operador firma los cuatro paquetes localmente. Verificar con la clave ya integrada en 0.1.1 las firmas de los mismos bytes y su versión, y generar latest.json. Pedir el resultado público de la firma, nunca secretos. La promoción debe vincularse al commit y artefacto revisados, verificar las firmas otra vez y publicar v0.1.2 como Latest solo tras los controles. No reemplazar versiones anteriores ni publicar paquetes parciales. Registrar el resultado y distinguir la detección de una prueba manual de actualización.
+
+Riesgos y recuperación. Si falta un paquete, una firma o una validación, dejar intacto el canal actual. La aplicación conserva identificador, base, preferencias y respaldos. La comprobación final del escritorio del docente le corresponde al titular. El acceso y la firma no requieren comunicar credenciales a terceros.
+
+## G2–G4 · controles locales del candidato
+
+`node.exe --test --test-name-pattern=REL31 tests/desktop.test.mjs tests/icons.test.mjs` falló primero con la versión 0.1.1 y la ausencia del flujo de preparación. Pasaron los dos controles tras sincronizar la versión en package.json, package-lock.json, Cargo.toml, Cargo.lock y tauri.conf.json y limitar el flujo candidate.yml a una sola transición de main. verify.yml conserva los paquetes nativos. scripts/review.mjs acepta explícitamente el nuevo flujo de solo lectura.
+
+Validación local en Windows. `npm.cmd run test` pasó 123 pruebas, `npm.cmd run typecheck` y `npm.cmd run build` terminaron correctamente. En src-tauri pasaron `cargo fmt --all -- --check`, `cargo clippy --offline --locked --all-features --all-targets -- -D warnings`, `cargo test --offline --locked --all-features` (23), `cargo test --offline --locked --example verify_updates` (2) y `cargo build --offline --locked`. La validación de las cuatro compilaciones, su firma y la publicación son pasos posteriores. La contraseña desbloquea la clave únicamente en el equipo del titular y no se entrega a los usuarios.
