@@ -11,7 +11,7 @@ import {readWorkbook,detectMapping,preview,accept,batchPreview} from './excel.mj
 import {ActionGroup} from './action-group'
 import {ActivityEditor} from './activity-editor'
 import {BonusEditor, type BonusRow} from './bonus-editor'
-import {bonusHierarchy,configured,findBonusTarget} from './core.mjs'
+import {bonusHierarchy,configured,findBonusTarget,retiredRows} from './core.mjs'
 import {reportTree,mountReport} from './reports.mjs'
 import {auditRisks,warningFor,bonusDetail,palette,sortedStudents,createEnrollmentSearch,ActivityDraft,attendanceSummary,active,audit,attendance,backupDue,bulk,copyParameters,finalGrade,grade,groupScore,retireStudent,valid,valueOf} from './core.mjs'
 import {upgrade} from './update.mjs'
@@ -53,7 +53,7 @@ export class App implements OnInit {
     pegar:'Pegar listas',excel:'Importar estudiantes desde Excel',notas:'Copiar o asignar notas',
     bono:'Bonificación aplicada',puntos:'Bonificación de notas',pdf:'Generar reporte PDF',semanas:'Semanas de clase y actividades',
     actividades:'Actividades y porcentajes',puntajes:'Nota de asistencia',historial:'Historial por semana',
-    nombreCorte:'Cambiar nombre del corte'
+    nombreCorte:'Cambiar nombre del corte',limpieza:'Limpiar retirados'
   }
   private dialog?:HTMLDialogElement
   appearance:Catalog['settings']={}
@@ -117,6 +117,9 @@ export class App implements OnInit {
     }
     if(name==='semanas')this.startWeek()
     if(name==='puntajes')this.rubric={enabled:this.cut!.enabled,points:{...this.cut!.points}}
+    this.showPanel(name)
+  }
+  private showPanel(name:string){
     this.panel.set(name)
     if(this.dialog&&!this.dialog.open)this.dialog.showModal()
   }
@@ -125,6 +128,7 @@ export class App implements OnInit {
     if(this.panel()==='notas'){this.pending=[];this.paste='';this.everyone=false}
     if(this.panel()==='puntos')this.editBonus('')
     this.design=undefined
+    this.cleanup=undefined
     this.panel.set('')
     this.dialog?.close()
   }
@@ -261,6 +265,7 @@ export class App implements OnInit {
     if(state.pending && this.initialChange===null)this.schedule()
   },true)}
   private resetDrafts(){
+    this.cleanup=undefined
     this.periodIndex=undefined
     this.destination=undefined
     this.weekId='';this.matrix=false
@@ -669,6 +674,45 @@ export class App implements OnInit {
     k.attendanceWeight=d.attendanceWeight??0
     await this.persist()
     this.closePanel()
+  })}
+  cleanup?:{
+    course:string;cut:string;revision:number;rows:ReturnType<typeof retiredRows>
+    sections:{title:string;icon:string;rows:ReturnType<typeof retiredRows>}[]
+  }
+  get cleanupCount(){return this.cleanup?.rows.filter(r=>r.selected).length??0}
+  toggleAllRetired(checked:boolean){
+    if(this.busy())return
+    for(const row of this.cleanup?.rows??[])row.selected=checked
+  }
+  reviewRetired(dialog?:HTMLDialogElement){return this.run(async()=>{
+    const k=this.cut
+    if(!k||k.locked||this.panel()||this.changed)return
+    const rows=retiredRows(k)
+    this.cleanup={course:this.courseId,cut:k.id,revision:this.revision,rows,sections:[
+      {title:'Actividades y subactividades',icon:'file',rows:rows.filter(r=>!r.week)},
+      {title:'Semanas de asistencia',icon:'calendar',rows:rows.filter(r=>r.week)}
+    ]}
+    if(dialog)this.dialog=dialog
+    this.showPanel('limpieza')
+  })}
+  purgeRetired(){return this.run(async()=>{
+    const plan=this.cleanup
+    if(!plan||this.panel()!=='limpieza'||!this.cleanupCount||this.cut?.locked)return
+    if(this.backupFlight)await this.backupFlight
+    const {course,cut,revision,rows}=plan
+    if(this.changed||this.revision!==revision||this.courseId!==course||this.cut?.id!==cut)
+      throw Error('La selección cambió. Cierra la revisión y actualiza la materia.')
+    const ids=(week:boolean)=>rows.filter(r=>r.selected&&r.week===week).map(r=>r.id)
+    const result=await invoke<{snapshot:Snapshot;space_pending:boolean}|null>('purge_retired',{
+      revision,request:{course,cut,items:ids(false),weeks:ids(true)}
+    })
+    if(!result)return
+    this.sync(result.snapshot)
+    this.schedule()
+    this.closePanel()
+    this.message.set(result.space_pending
+      ?'Se eliminó la selección. La compactación del archivo quedó pendiente.'
+      :'Se eliminaron los elementos seleccionados del corte.')
   })}
   toggleLock(){return this.run(async()=>{
     if(!this.cut)return

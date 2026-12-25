@@ -207,3 +207,11 @@ Los cambios 0010–0012 mantienen el trabajo y las pruebas en el equipo. Esperar
 ## 28. Instalación ligera
 
 [SIGNA-CHG-0034](changes/SIGNA-CHG-0034.md) deja de integrar el instalador completo de WebView2 en 0.1.2. Si falta el runtime se requiere conexión durante la instalación. La aplicación, los datos académicos y los respaldos continúan siendo locales. La publicación usa exclusivamente los paquetes optimizados tras validarlos y firmarlos.
+
+## 29. Limpieza de retirados en el corte
+
+[SIGNA-CHG-0035](changes/SIGNA-CHG-0035.md) añade Corte → Limpiar retirados. La retirada ordinaria continúa siendo recuperable. La limpieza definitiva exige selección explícita y confirmación, queda limitada al corte desbloqueado y conserva los respaldos existentes. La compactación de SQLite es posterior a la escritura y depende del espacio reutilizable.
+
+## 30. Candidata 0.1.3
+
+[SIGNA-CHG-0036](changes/SIGNA-CHG-0036.md) prepara la distribución de Limpiar retirados mediante el canal estable. Se requieren la matriz de compilación y la firma local de Tauri antes de publicar. El titular autorizó para esta versión la excepción de certificados de editor y notarización.

@@ -11,6 +11,8 @@ const groups=[
 ]
 const cut={id:'k',name:'Corte 1',weight:100,groups,locked:false,enabled:true,attendanceWeight:5,weeks:[],
   points:{P:5,A:0,J:5,T:3},grades:{s0:{p:4,t1:4.6,t2:3,g1:2}},bonuses:{}}
+groups.push({id:'ret',removed:true,weight:0,weighted:false,name:'Actividad retirada con un nombre largo '.repeat(5),subs:[]})
+cut.weeks.push({id:'ret',removed:true,name:'Sesión anterior',kind:'Clase',date:'',marks:{s0:'A'}})
 const students=Array.from({length:20},(_,i)=>({id:'s'+i,document:'',phone:'',email:'',
   name:i===1?'ESTUDIANTE DE PRUEBA CON NOMBRE LARGO':'ESTUDIANTE DE PRUEBA '+(i+1)}))
 const data={terms:[{id:'a',year:2026,half:1}],courses:[
@@ -38,6 +40,32 @@ async function exercise(){
     await wait()
     await click('Mis Materias')
     await click('Abrir materia')
+    await click('Corte')
+    await click('Limpiar retirados')
+    const purge=one('dialog .cleanup')
+    check(purge.querySelectorAll('.cleanup-row').length===2,'retirados por tipo')
+    check(purge.querySelector('.danger').disabled,'nada preseleccionado')
+    one('.cleanup-row input').click()
+    await wait()
+    check(one('.cleanup-all input').indeterminate&&!purge.querySelector('.danger').disabled,'selección parcial')
+    one('.cleanup-all input').click()
+    await wait()
+    check(purge.querySelectorAll('.cleanup-row input:checked').length===2,'selección total')
+    check(purge.scrollWidth<=purge.clientWidth+1&&one('dialog').scrollWidth<=one('dialog').clientWidth+1,'ancho de limpieza')
+    await click('Cancelar')
+    await click('Asistencias')
+    await click('Corte')
+    await click('Limpiar retirados')
+    check(!one('.cleanup-row input:checked'),'descartar selección al cancelar')
+    one('.cleanup-all input').click()
+    await wait()
+    await click('Eliminar selección (2)')
+    check(!one('dialog[open]')&&one('.tabs .current').textContent.trim()==='Asistencias','mantener vista tras limpieza')
+    await click('Corte')
+    await click('Limpiar retirados')
+    check(one('.cleanup-empty')&&!one('.cleanup .danger'),'lista limpia sin acción destructiva')
+    await click('Entendido')
+    await click('Notas')
     await click('Calificaciones')
     const style=selector=>getComputedStyle(one(selector))
     const columns=selector=>style(selector).gridTemplateColumns.split(' ').length
@@ -104,7 +132,16 @@ document.addEventListener('securitypolicyviolation',event=>{
 <script type="module" nonce="${scripts}">
 ${read('node_modules/@tauri-apps/api/mocks.js')}
 mockWindows('main')
-mockIPC(cmd=>{
+mockIPC((cmd,args)=>{
+  if(cmd==='purge_retired'){
+    const r=args.request
+    if(args.revision!==0||r.course!=='m'||r.cut!=='k'||r.items.join()!=='ret'||r.weeks.join()!=='ret')throw Error('Selección incorrecta')
+    const updated=${JSON.stringify(data)}
+    const k=updated.courses[0].cuts[0]
+    k.groups=k.groups.filter(g=>!g.removed)
+    k.weeks=[]
+    return {snapshot:{body:JSON.stringify(updated),revision:1,folder:null,pending:true},space_pending:false}
+  }
   if(cmd==='load')return {body:${JSON.stringify(JSON.stringify(data))},revision:0,folder:null}
   if(cmd==='plugin:dialog|message'||cmd==='updates_enabled')return false
   if(cmd==='plugin:event|listen')return 1

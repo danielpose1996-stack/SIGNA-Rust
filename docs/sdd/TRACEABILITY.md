@@ -132,5 +132,7 @@ Actualizada: 2026-12-22. Fuente: [BASELINE_REQUISITOS.md](BASELINE_REQUISITOS.md
 | SIGNA-CHG-0032 | RF-011 · DOC32A–C · portada para docentes | [Registro](changes/SIGNA-CHG-0032.md) · inventario público, enlaces y requisitos | VALIDADO · enlaces a v0.1.2 |
 | SIGNA-CHG-0033 | RF-011 · REL33A–C · mantener una sola entrega | [Registro](changes/SIGNA-CHG-0033.md) · control de inventarios | [Verificación tras la publicación](https://github.com/danielpose1996-stack/SIGNA-Rust/actions/workflows/retire.yml) · exige una sola entrega |
 | SIGNA-CHG-0034 | RF-011 · SIZE34A–C · instaladores ligeros | [Registro](changes/SIGNA-CHG-0034.md) · WebView2 y perfiles de producción | PUBLICADA · pesos medidos, instalación manual pendiente |
+| SIGNA-CHG-0035 | RF-004–006, RF-009 · RET35A–E | [Registro](changes/SIGNA-CHG-0035.md) · limpieza de retirados, aislamiento, confirmación y compactación | Validación automatizada local · interacción nativa pendiente |
+| SIGNA-CHG-0036 | RF-011 · REL36A–D | [Registro](changes/SIGNA-CHG-0036.md) · actualización 0.1.3 | Validación local · candidata para firma del titular |
 
 Resultados y límites de la iteración en [EVIDENCIA.md](EVIDENCIA.md). Los casos históricos mantienen el estado inicial hasta acreditar el criterio completo.

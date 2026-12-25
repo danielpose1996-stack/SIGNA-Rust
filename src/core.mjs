@@ -339,3 +339,39 @@ export function palette(hex) {
     '--focus':tone(.92,41)
   }
 }
+
+// La vista previa está separada del catálogo. Un padre retirado es una única selección.
+/** @param {import('./models').Cut} cut */
+export function retiredRows(cut){
+  function countById(scores){
+    const counts=new Map()
+    for(const row of Object.values(scores)){
+      for(const id of Object.keys(row))counts.set(id,(counts.get(id)??0)+1)
+    }
+    return counts
+  }
+  const grades=countById(cut.grades),bonuses=countById(cut.bonuses)
+  const quantity=(n,singular,plural)=>n+' '+(n===1?singular:plural)
+  const rows=[]
+  function addItem(item,source,children=[]){
+    const keys=[item,...children]
+    const sum=counts=>keys.reduce((n,key)=>n+(counts.get(key.id)??0),0)
+    const detail=[source,quantity(sum(grades),'nota','notas'),quantity(sum(bonuses),'bonificación','bonificaciones')]
+    rows.push({id:item.id,name:item.name,detail:detail.join(' · '),week:false,selected:false})
+  }
+  for(const group of cut.groups){
+    if(group.removed){
+      const parts=group.subs.length
+      addItem(group,parts?'Incluye '+quantity(parts,'subactividad','subactividades'):'Actividad',group.subs)
+    }else{
+      for(const part of group.subs)if(part.removed)addItem(part,'Subactividad de '+group.name)
+    }
+  }
+  for(const w of cut.weeks){
+    if(!w.removed)continue
+    const marks=Object.values(w.marks).filter(Boolean).length
+    const detail=[w.kind,w.date?.split('-').reverse().join('/'),quantity(marks,'registro','registros')].filter(Boolean)
+    rows.push({id:w.id,name:w.name,detail:detail.join(' · '),week:true,selected:false})
+  }
+  return rows
+}

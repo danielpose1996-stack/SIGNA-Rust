@@ -161,17 +161,17 @@ test('PRE02 selección única, binarios de plataforma y rechazo de sustituciones
   }finally{rmSync(dir,{recursive:true,force:true})}
 })
 
-test('SIZE34C REL31B preparación exclusiva de los seis archivos para firma local',()=>{
+test('SIZE34C REL36B preparación exclusiva de los seis archivos para firma local',()=>{
   const path='.github/workflows/candidate.yml'
   const yaml=text(path)
   const ci=text('.github/workflows/verify.yml')
   review(path,file(path))
-  assert.ok(yaml.includes("github.event.before == '1e3a4893f6d3683d2be49e869cedfd64f56f8ae8'"))
+  assert.ok(yaml.includes("github.event.before == '1f8bf4e7b158d2b2036b8e7a657787b8da17477c'"))
   assert.match(yaml,/branches: \[main\]/)
   assert.match(yaml,/contents: read/)
   assert.match(yaml,/candidate: true/)
   assert.match(yaml,/needs: build/)
-  assert.match(yaml,/SIGNA-0\.1\.2-firma/)
+  assert.match(yaml,/SIGNA-0\.1\.3-firma/)
   assert.doesNotMatch(yaml,/secrets\.|write|gh release|continue-on-error|pull_request/)
   for(const name of ['windows-x86_64.exe','windows-aarch64.exe','darwin-x86_64.app.tar.gz','darwin-aarch64.app.tar.gz','SIGNA-macos-x64.dmg','SIGNA-macos-arm64.dmg'])assert.ok(yaml.includes(name))
   assert.match(yaml,/diff -u/)

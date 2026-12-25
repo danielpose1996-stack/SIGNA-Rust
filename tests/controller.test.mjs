@@ -21,6 +21,7 @@ function controller(platform={}){
     ...excel,...core,...reports,crypto,structuredClone,clearTimeout,setTimeout,confirm:async()=>true,...platform,
     signal(value){const get=()=>value;get.set=next=>value=next;return get},
     async invoke(command,args){
+      if(command==='purge_retired')return ipc.purge(args)
       if(command==='backup'){
         if(ipc.backupFail)throw 'Carpeta inaccesible'
         if(args.automatic)ipc.backups++
@@ -1294,4 +1295,75 @@ test('UPD27B un reintento sin red limpia la versión anterior y no instala',asyn
   assert.equal(app.nextVersion(),'')
   assert.match(app.message(),/conexión|red/i)
   assert.equal(restarts,0)
+})
+
+test('RET35 selección, guardado anterior, cancelación, conflicto y respuesta confirmada',async()=>{
+  const {app,ipc,first}=await enrolledCourse()
+  const k=app.cut
+  k.groups=[
+    {id:'g',name:'Proyecto',weight:100,direct:true,weighted:false,subs:[{id:'h',name:'Oculta',weight:0},{id:'s',name:'Parte',weight:0,removed:true}]},
+    {id:'r',name:'Examen',weight:0,removed:true,weighted:false,subs:[{id:'p',name:'Oral',weight:100}]}]
+  k.grades[first]={g:4,p:0}
+  k.bonuses[first]={r:0.5}
+  k.weeks=[{id:'r',kind:'Clase',date:'',name:'Semana de prueba',removed:true,marks:{[first]:'A'}}]
+  app.queueEdit()
+  const writes=ipc.writes
+  await app.reviewRetired()
+  assert.equal(ipc.writes,writes+1)
+  const persisted=ipc.state.body
+  assert.equal(app.panel(),'limpieza')
+  assert.equal(app.cleanupCount,0)
+  const rows=app.cleanup.rows
+  assert.equal(rows.length,3)
+  assert.ok(rows.find(r=>r.id==='s').detail.includes('Proyecto'))
+  assert.match(rows.find(r=>r.id==='r'&&!r.week).detail,/1 nota.*1 bonificación/)
+  let calls=0
+  ipc.purge=args=>{
+    calls++
+    assert.deepEqual(JSON.parse(JSON.stringify(args)),{revision:ipc.state.revision,request:{course:app.courseId,cut:k.id,items:['r'],weeks:[]}})
+    return null
+  }
+  await app.purgeRetired()
+  assert.equal(calls,0)
+  app.toggleAllRetired(true)
+  assert.equal(app.cleanupCount,3)
+  app.toggleAllRetired(false)
+  rows.find(r=>r.id==='r'&&!r.week).selected=true
+  await app.purgeRetired()
+  assert.equal(calls,1)
+  assert.equal(app.message(),'')
+  assert.equal(app.panel(),'limpieza')
+  ipc.purge=()=>{throw 'Conflicto'}
+  await app.purgeRetired()
+  assert.equal(app.message(),'Conflicto')
+  assert.equal(JSON.stringify(app.data),persisted)
+  const data=JSON.parse(persisted)
+  const target=data.courses.find(c=>c.id===app.courseId).cuts[0]
+  target.groups.pop()
+  target.grades[first]={g:4}
+  target.bonuses={}
+  ipc.purge=()=>({snapshot:{...ipc.state,revision:ipc.state.revision+1,pending:true,body:JSON.stringify(data)},space_pending:true})
+  await app.purgeRetired()
+  assert.equal(app.panel(),'')
+  assert.equal(app.cut.groups.length,1)
+  assert.equal(app.cut.weeks.length,1)
+  assert.equal(app.changed,false)
+  assert.match(app.message(),/compactación/)
+})
+test('RET35 sin retirados, con bloqueo y ante error de autoguardado',async()=>{
+  const {app,ipc}=await enrolledCourse()
+  await app.reviewRetired()
+  assert.equal(app.cleanup.rows.length,0)
+  app.closePanel()
+  assert.equal(app.cleanup,undefined)
+  app.cut.locked=true
+  app.queueEdit()
+  await app.reviewRetired()
+  assert.equal(app.panel(),'')
+  app.cut.locked=false
+  ipc.fail=true
+  app.queueEdit()
+  await app.reviewRetired()
+  assert.equal(app.panel(),'')
+  assert.equal(app.message(),'Conflicto')
 })

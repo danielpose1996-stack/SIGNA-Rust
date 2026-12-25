@@ -15,6 +15,7 @@
   <path id="i-grid" d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/>
   <path id="i-search" d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/>
   <path id="i-bin" d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15m-9 4v7m4-7v7"/>
+  <path id="i-clean" d="M20 3 12 11m-4 0 4-2 4 4-2 4M8 11q-1 5-6 6 5 5 12 4l1-5-7-5Zm-1 9 2-2m9 3h4"/>
   <path id="i-copy" d="M8 8h13v13H8zM4 16H3V3h13v2"/>
   <path id="i-file" d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h6"/>
   <path id="i-folder" d="M2 5h8l2 2h10v13H2z"/>
@@ -257,6 +258,7 @@
               }
               <button (click)="reload()"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-refresh"/></svg> Actualizar materia</button>
               @if(cut;as k){
+                <button [disabled]="k.locked" (click)="reviewRetired(modal)"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-clean"/></svg> Limpiar retirados</button>
                 <button class="danger separate" [disabled]="k.locked||c.cuts.length<=1" (click)="removeCut()"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bin"/></svg> Eliminar corte</button>
               }
             </signa-action-group>
@@ -698,6 +700,55 @@
         </div>
       }
       @if(cut;as k){
+        @if(panel()==='limpieza' && cleanup;as plan){
+          <div class="cleanup">
+            <div class="cleanup-context">
+              <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"/></svg>
+              <strong>{{c.name}}</strong><span>{{k.name}}</span>
+            </div>
+            @if(plan.rows.length){
+              @let count = cleanupCount;
+              <p>Selecciona lo que ya no necesitas recuperar. Los elementos activos y los respaldos se conservarán.</p>
+              <fieldset [disabled]="busy()||k.locked" aria-label="Elementos retirados del corte">
+                <div class="cleanup-all">
+                  <label><input type="checkbox" #allRetired [checked]="count===plan.rows.length"
+                    [indeterminate]="count>0&&count<plan.rows.length"
+                    (change)="toggleAllRetired(allRetired.checked)"> Seleccionar todo</label>
+                  <span role="status">{{count}} de {{plan.rows.length}} en la selección</span>
+                </div>
+                <div class="cleanup-list">
+                  @for(group of plan.sections;track group.icon){
+                    @if(group.rows.length){
+                      <h3><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use [attr.href]="'#i-'+group.icon"/></svg>
+                        {{group.title}} <span>{{group.rows.length}}</span></h3>
+                      @for(row of group.rows;track row){
+                        <label class="cleanup-row" [class.chosen]="row.selected">
+                          <input type="checkbox" [(ngModel)]="row.selected">
+                          <span><strong>{{row.name}}</strong><small>{{row.detail}}</small></span>
+                        </label>
+                      }
+                    }
+                  }
+                </div>
+              </fieldset>
+              <p class="cleanup-warning">Al confirmar, se eliminarán definitivamente los elementos seleccionados y sus registros. Esta acción no se puede deshacer.</p>
+              <div class="end">
+                <button [disabled]="busy()" (click)="closePanel()">Cancelar</button>
+                <button class="danger" [disabled]="busy()||k.locked||!count" (click)="purgeRetired()">
+                  <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bin"/></svg>
+                  Eliminar selección ({{count}})
+                </button>
+              </div>
+            }@else{
+              <div class="cleanup-empty">
+                <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check"/></svg>
+                <h3>Este corte no tiene elementos retirados</h3>
+                <p>Aquí aparecerán las actividades, subactividades y semanas que retires.</p>
+              </div>
+              <div class="end"><button class="primary" (click)="closePanel()">Entendido</button></div>
+            }
+          </div>
+        }
         @if(panel()==='pdf'){
           <p>Informe de {{k.name}} para toda la materia.</p>
           <div class="actions"><button (click)="print('simple')">PDF simplificado</button><button class="primary" (click)="print('detail')">PDF detallado</button></div>
@@ -729,7 +780,7 @@
           <fieldset [disabled]="k.locked" class="week-manager">
             <div>
               <div class="actions"><h3>{{k.name}}</h3><span class="tag">{{activeWeeks.length}} de 9 activas</span></div>
-              <p>Retirar una semana conserva sus registros para recuperarlos más adelante.</p>
+              <p>Retirar una semana conserva sus registros. Para borrarlos definitivamente, ve a Corte → Limpiar retirados.</p>
               @for(w of activeWeeks;track w.id){
                 <div class="week-line" [class.picked]="editingWeek.id===w.id">
                   <b>{{$index+1}}</b>

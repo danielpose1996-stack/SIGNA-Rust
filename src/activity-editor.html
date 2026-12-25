@@ -30,6 +30,7 @@
       <button class="wide add" (click)="d.add()"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg> Nueva actividad</button>
       @if(d.retired.length){
         <details><summary>Retiradas ({{d.retired.length}})</summary>
+          <p>Para eliminarlas definitivamente, ve a Corte → Limpiar retirados.</p>
           @for(g of d.retired;track g.id){
             <div class="recover">{{g.name}}<button class="link" (click)="d.restore(g)">Recuperar</button></div>
           }

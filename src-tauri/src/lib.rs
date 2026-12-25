@@ -1,4 +1,5 @@
 pub mod model;
+pub mod purge;
 pub mod store;
 
 /// A build without a configured public key must not register the updater.

@@ -1,4 +1,4 @@
-name: SIGNA 0.1.2 ligera para firma local
+name: SIGNA 0.1.3 · Limpiar retirados · Firma local
 on:
   push:
     branches: [main]
@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   build:
-    if: github.repository == 'danielpose1996-stack/SIGNA-Rust' && github.event.before == '1e3a4893f6d3683d2be49e869cedfd64f56f8ae8'
+    if: github.repository == 'danielpose1996-stack/SIGNA-Rust' && github.event.before == '1f8bf4e7b158d2b2036b8e7a657787b8da17477c'
     uses: ./.github/workflows/verify.yml
     with:
       preview: true
@@ -46,7 +46,7 @@ jobs:
           sha256sum *
       - uses: actions/upload-artifact@v4
         with:
-          name: SIGNA-0.1.2-firma
+          name: SIGNA-0.1.3-firma
           path: packages/
           if-no-files-found: error
           retention-days: 5

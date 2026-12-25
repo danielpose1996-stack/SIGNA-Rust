@@ -132,14 +132,14 @@ test('UPD27C no crear latest.json con cuatro firmas arbitrarias aunque existan c
   }finally{rmSync(dir,{recursive:true,force:true})}
 })
 
-test('REL31A PRE27 versión del actualizador en todos los metadatos y clave presente',()=>{
-  const version='0.1.2'
+test('REL36A PRE27 versión del actualizador en todos los metadatos y clave presente',()=>{
+  const version='0.1.3'
   assert.equal(config('package.json').version,version)
   assert.equal(config('package-lock.json').version,version)
   assert.equal(config('package-lock.json').packages[''].version,version)
   assert.equal(config('src-tauri/tauri.conf.json').version,version)
   assert.ok(readFileSync('src-tauri/Cargo.toml','utf8').includes('version = "'+version+'"'))
-  assert.match(readFileSync('src-tauri/Cargo.lock','utf8'),/name = "signa-rust"\r?\nversion = "0\.1\.2"/)
+  assert.match(readFileSync('src-tauri/Cargo.lock','utf8'),/name = "signa-rust"\r?\nversion = "0\.1\.3"/)
   assert.ok(readFileSync('.github/workflows/preview.yml','utf8').includes('v0.1.1-preview.1'))
   assert.ok(readFileSync('src-tauri/build.rs','utf8').includes('rerun-if-changed=updater.pub'))
 })
@@ -189,19 +189,21 @@ test('UPD27E firma local aislada de cuatro paquetes y sin sobrescrituras',async(
   }finally{rmSync(dir,{recursive:true,force:true})}
 })
 
-test('REL31C SIGNA 0.1.1 recibe 0.1.2 tras confirmar y rechaza errores sin reiniciar',async()=>{
+for(const [currentVersion,version] of [['0.1.1','0.1.2'],['0.1.2','0.1.3']]){
+test('REL36A SIGNA '+currentVersion+' recibe '+version+' tras confirmar y rechaza errores sin reiniciar',async()=>{
   for(const outcome of ['cancelar','fallar','instalar']){
     const events=[]
     const install=upgrade(true,async()=>({
-      currentVersion:'0.1.1',version:'0.1.2',
+      currentVersion,version,
       downloadAndInstall:async()=>{events.push('verificar'); if(outcome==='fallar')throw Error('Firma inválida')},
       close:async()=>{events.push('cerrar')}
     }),async version=>{events.push(version); return outcome!=='cancelar'},async()=>{events.push('reiniciar')})
     if(outcome==='fallar')await assert.rejects(install,/Firma inválida/)
     else assert.equal(await install,outcome==='instalar'?'installed':'cancelled')
-    assert.deepEqual(events,['0.1.2',...(outcome==='cancelar'?[]:['verificar']),...(outcome==='instalar'?['reiniciar']:[]),'cerrar'])
+    assert.deepEqual(events,[version,...(outcome==='cancelar'?[]:['verificar']),...(outcome==='instalar'?['reiniciar']:[]),'cerrar'])
   }
 })
+}
 
 test('SIZE34B el perfil de producción reduce tamaño sin scripts ni fuentes remotas',()=>{
   const build=config('angular.json').projects.signa.architect.build.options

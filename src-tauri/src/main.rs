@@ -8,7 +8,7 @@ compile_error!("SIGNA requiere Windows 11 o macOS de 64 bits.");
 
 use rusqlite::Connection;
 use signa_rust::store::{self, Kind, Mode, Snapshot};
-use signa_rust::{model, updater_key};
+use signa_rust::{model, purge, updater_key};
 use std::sync::{Mutex, MutexGuard};
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
@@ -112,6 +112,20 @@ async fn restore(
 }
 
 #[tauri::command]
+async fn purge_retired(
+    app: AppHandle,
+    db: State<'_, Database>,
+    revision: i64,
+    request: purge::Selection,
+) -> store::Result<Option<purge::Receipt>> {
+    let plan = purge::Plan::prepare(&*db.lock()?, revision, request)?;
+    if !confirmed(&app, &plan.message) {
+        return Ok(None);
+    }
+    plan.commit(&mut *db.lock()?).map(Some)
+}
+
+#[tauri::command]
 async fn clear_local(
     app: AppHandle,
     db: State<'_, Database>,
@@ -158,6 +172,7 @@ fn main() {
             choose_folder,
             backup,
             restore,
+            purge_retired,
             clear_local,
             updates_enabled
         ])
