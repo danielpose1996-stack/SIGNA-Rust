@@ -1,4 +1,4 @@
-name: Publicar SIGNA 0.1.2 firmada
+name: Publicar SIGNA 0.1.3 firmada
 on:
   push:
     branches: [main]
@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    if: github.repository == 'danielpose1996-stack/SIGNA-Rust' && github.event.before == '7b648f33df08f399905dc4e1897d207f1c5468ae'
+    if: github.repository == 'danielpose1996-stack/SIGNA-Rust' && github.event.before == 'f8d1ffd1fdbb7e85b44c8e376232ff4aa2cbaa68'
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 7b648f33df08f399905dc4e1897d207f1c5468ae
+          ref: f8d1ffd1fdbb7e85b44c8e376232ff4aa2cbaa68
           persist-credentials: false
       - name: Comprobar la compilación de los cuatro destinos
         env:
@@ -22,20 +22,20 @@ jobs:
         run: |
           set -euo pipefail
           api="repos/$GITHUB_REPOSITORY/actions"
-          gh api "$api/runs/51519343334" | jq -e '.head_sha == "7b648f33df08f399905dc4e1897d207f1c5468ae" and .conclusion == "success"' >/dev/null
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17742252495/zip" > signed-input.zip
-          echo 'd87ca5f7c1fe2209f2dea5b0c6ae0b06dbe73901cc2883a02db0dbd08d92ef5e  signed-input.zip' | sha256sum -c -
+          gh api "$api/runs/51741912606" | jq -e '.head_sha == "f8d1ffd1fdbb7e85b44c8e376232ff4aa2cbaa68" and .conclusion == "success"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17831979369/zip" > signed-input.zip
+          echo '13c81890d49f33a8e909bee40d5444ca8bb978f7b45d8dd0a18a468ff3e20a92  signed-input.zip' | sha256sum -c -
           unzip -q signed-input.zip -d files
           test "$(find files -mindepth 1 | wc -l)" -eq 6
       - name: Validar firmas de Tauri y versiones con el verificador del cliente
         run: |
           set -euo pipefail
-          echo 'ewogICJ2ZXJzaW9uIjogIjAuMS4yIiwKICAicGxhdGZvcm1zIjogewogICAgIndpbmRvd3MteDg2XzY0IjogewogICAgICAidXJsIjogImh0dHBzOi8vZ2l0aHViLmNvbS9kYW5pZWxwb3NlMTk5Ni1zdGFjay9TSUdOQS1SdXN0L3JlbGVhc2VzL2Rvd25sb2FkL3YwLjEuMi93aW5kb3dzLXg4Nl82NC5leGUiLAogICAgICAic2lnbmF0dXJlIjogImRXNTBjblZ6ZEdWa0lHTnZiVzFsYm5RNklITnBaMjVoZEhWeVpTQm1jbTl0SUhSaGRYSnBJSE5sWTNKbGRDQnJaWGtLVWxWUlExSjBTRFpqTkZoT05sazRSSEEzU0hCWWNrZE1aaTl2YnpaYWNXbDZaVll2VXpBd1pERnVSWE53WTNsRkszSlNhbFo0VkVkYUt6QlpVMUo2U3paVWMwRlFTVlk0YldoMFVHTnJVbVZpYjBKakwyWXhTV2hrVFZsWWNFMHpLM2RSUFFwMGNuVnpkR1ZrSUdOdmJXMWxiblE2SUhScGJXVnpkR0Z0Y0RveE56azRNRGt5TkRRMkNXWnBiR1U2ZDJsdVpHOTNjeTE0T0RaZk5qUXVaWGhsQ1habGNuTnBiMjQ2TUM0eExqSUtNa1JuUjJwa2JEUkpORk5YWlRVMlZVUkJaMGRrWWpBeVIwWnFlRUZGY0hwVldsRXZTa3RUTWtFdk1GbHdaSE41TjFGWlVEWjZkUzkxYW5kTFUwbzNUR3BsWVU1MWREUklSMUpYV0dkU1YzUTFTMmxIUWxFOVBRbz0iCiAgICB9LAogICAgIndpbmRvd3MtYWFyY2g2NCI6IHsKICAgICAgInVybCI6ICJodHRwczovL2dpdGh1Yi5jb20vZGFuaWVscG9zZTE5OTYtc3RhY2svU0lHTkEtUnVzdC9yZWxlYXNlcy9kb3dubG9hZC92MC4xLjIvd2luZG93cy1hYXJjaDY0LmV4ZSIsCiAgICAgICJzaWduYXR1cmUiOiAiZFc1MGNuVnpkR1ZrSUdOdmJXMWxiblE2SUhOcFoyNWhkSFZ5WlNCbWNtOXRJSFJoZFhKcElITmxZM0psZENCclpYa0tVbFZSUTFKMFNEWmpORmhPTmxKMFIzVmhkRTU2UTJaRGMzZGhjMkUwVFZaVWFGTnlLM1V3Wnk5WWMwWmthRzFFV1RKWlRIVlFRbFJoUVdwT1RFWktXSFo0TWtaNVMzUlVhMWRtV1dGVVYzUTVRazl3WlhSQlpUTlFRbW81V0VaTGFsRnpQUXAwY25WemRHVmtJR052YlcxbGJuUTZJSFJwYldWemRHRnRjRG94TnprNE1Ea3lORFEyQ1dacGJHVTZkMmx1Wkc5M2N5MWhZWEpqYURZMExtVjRaUWwyWlhKemFXOXVPakF1TVM0eUNpOUNNSGRWVFhWdGMyVnZUbXN3ZURoc2RXOUhZazVKTXpsTWNHRkZUMVZHVDNocWFVdE5kVm8xZWtWT1ExazVVRVpPY210cmJVazBURUZtZERjeFJVaFJkMkY0Y0ZsV1ZrRkxLM1ZLTkU1UmIyMXhSRUpCUFQwSyIKICAgIH0sCiAgICAiZGFyd2luLXg4Nl82NCI6IHsKICAgICAgInVybCI6ICJodHRwczovL2dpdGh1Yi5jb20vZGFuaWVscG9zZTE5OTYtc3RhY2svU0lHTkEtUnVzdC9yZWxlYXNlcy9kb3dubG9hZC92MC4xLjIvZGFyd2luLXg4Nl82NC5hcHAudGFyLmd6IiwKICAgICAgInNpZ25hdHVyZSI6ICJkVzUwY25WemRHVmtJR052YlcxbGJuUTZJSE5wWjI1aGRIVnlaU0JtY205dElIUmhkWEpwSUhObFkzSmxkQ0JyWlhrS1VsVlJRMUowU0Raak5GaE9ObE16YUdKUEx5dFpXa2RCT1ZKRVVsVnhRMFZTU1ZsRldGcFBUVlJUYmxOM2VsUkVkakowV1dsSlVGVjBNMW8xU1dGb04yZERiMHhUVFhSdWRtRXdSVlZQZEdKUGNsY3pVMEV2UnpWTllWTk9WSGt3VlZFMFBRcDBjblZ6ZEdWa0lHTnZiVzFsYm5RNklIUnBiV1Z6ZEdGdGNEb3hOems0TURreU5EUTJDV1pwYkdVNlpHRnlkMmx1TFhnNE5sODJOQzVoY0hBdWRHRnlMbWQ2Q1habGNuTnBiMjQ2TUM0eExqSUtibGREVkZNdmJFZEtlU3N5WjJReWRTdHdWMkl3Y21odVN6VmFaVWhQVGxsSk1taFNjRkpsYnprMmNHZGxZa0Y2ZWxOQldEUTJiVFZIU2xFclREVlhiMUlyVEZGMmNGSlNVa1pKY0VWdE1qTnZTM1Z4UVZFOVBRbz0iCiAgICB9LAogICAgImRhcndpbi1hYXJjaDY0IjogewogICAgICAidXJsIjogImh0dHBzOi8vZ2l0aHViLmNvbS9kYW5pZWxwb3NlMTk5Ni1zdGFjay9TSUdOQS1SdXN0L3JlbGVhc2VzL2Rvd25sb2FkL3YwLjEuMi9kYXJ3aW4tYWFyY2g2NC5hcHAudGFyLmd6IiwKICAgICAgInNpZ25hdHVyZSI6ICJkVzUwY25WemRHVmtJR052YlcxbGJuUTZJSE5wWjI1aGRIVnlaU0JtY205dElIUmhkWEpwSUhObFkzSmxkQ0JyWlhrS1VsVlJRMUowU0Raak5GaE9ObGxvU1RGbFJXeHdXa1JVUlVwNVJ6aHdSMnRRZG05dU9UQmhPVXBQYVZGRVdqUXlZVEpLTWpsb0wxRk9NRlF5UlZoME0wdHZRVFJwVGtoa09ISTNlRVJzVWxSSWRrdGFVVVJwZG1aMlEzQkZMMU16ZVVGVlBRcDBjblZ6ZEdWa0lHTnZiVzFsYm5RNklIUnBiV1Z6ZEdGdGNEb3hOems0TURreU5EUTNDV1pwYkdVNlpHRnlkMmx1TFdGaGNtTm9OalF1WVhCd0xuUmhjaTVuZWdsMlpYSnphVzl1T2pBdU1TNHlDbll4ZEV0c2FqQnBjVTVPTDNkeVpuZFVkV1ZLWm5Cak1UbFVlRE5UWjBrdmRGRkZNa1ZVY0RSVlptbFVLekJ6VlV4Mk9UWndUREZGVVVzekwzUmhiRGwxWjNCQk5HOTJZVU5zT0ROQmFVbEpMMWxMUzBSblBUMEsiCiAgICB9CiAgfQp9' | base64 -d > files/latest.json
-          echo '5b0937394e13080d236ce3e52702a95a2c2ba7f1cd442376d471bb23056df7fe  files/latest.json' | sha256sum -c -
+          echo 'ewogICJ2ZXJzaW9uIjogIjAuMS4zIiwKICAicGxhdGZvcm1zIjogewogICAgIndpbmRvd3MteDg2XzY0IjogewogICAgICAidXJsIjogImh0dHBzOi8vZ2l0aHViLmNvbS9kYW5pZWxwb3NlMTk5Ni1zdGFjay9TSUdOQS1SdXN0L3JlbGVhc2VzL2Rvd25sb2FkL3YwLjEuMy93aW5kb3dzLXg4Nl82NC5leGUiLAogICAgICAic2lnbmF0dXJlIjogImRXNTBjblZ6ZEdWa0lHTnZiVzFsYm5RNklITnBaMjVoZEhWeVpTQm1jbTl0SUhSaGRYSnBJSE5sWTNKbGRDQnJaWGtLVWxWUlExSjBTRFpqTkZoT05sRk9hakpuU205b09VbFZjazFUVVVaV2NtTmlLMFJHVkVWVFRWVXdibmxUTUhOcFZVUnpWbEl4WWt4d1pVZGlaRXhJWkZGT1NISlpWemRoVHprME4zbGFkVWhvYjB4d2MyVmhabmRGUVU5cVpsbDZXbEV3UFFwMGNuVnpkR1ZrSUdOdmJXMWxiblE2SUhScGJXVnpkR0Z0Y0RveE56azRNVGd5TXpRNUNXWnBiR1U2ZDJsdVpHOTNjeTE0T0RaZk5qUXVaWGhsQ1habGNuTnBiMjQ2TUM0eExqTUtWV2hOZWtWbFJ6TkJkMkZHVVRVMmFWcE1UbVptYm5sRlVqZHBUelJOWkZKS1Z6ZDZaRVJ0U0Uxak5EUXlkSFJLVkUxbU9XOUJUMWxOYWpZd05scHlVR3RyYUZBek5UbHJXbEEyVURablVqSnFaMUJTUVZFOVBRbz0iCiAgICB9LAogICAgIndpbmRvd3MtYWFyY2g2NCI6IHsKICAgICAgInVybCI6ICJodHRwczovL2dpdGh1Yi5jb20vZGFuaWVscG9zZTE5OTYtc3RhY2svU0lHTkEtUnVzdC9yZWxlYXNlcy9kb3dubG9hZC92MC4xLjMvd2luZG93cy1hYXJjaDY0LmV4ZSIsCiAgICAgICJzaWduYXR1cmUiOiAiZFc1MGNuVnpkR1ZrSUdOdmJXMWxiblE2SUhOcFoyNWhkSFZ5WlNCbWNtOXRJSFJoZFhKcElITmxZM0psZENCclpYa0tVbFZSUTFKMFNEWmpORmhPTmxaUmVYRkhlRXhXVkZCUE9HMW5RelE0WkVsQ2JIUnlUMHB0UVdKMVRFeDJiMmxUV0U1d1MxazVXVzU2Y0RKelFrUnljV00yYTJkc05rODFVWEJLVFhONVdqSkVTVWRsZG14Uk5FTmhibmR2UWxkS1dXZHJQUXAwY25WemRHVmtJR052YlcxbGJuUTZJSFJwYldWemRHRnRjRG94TnprNE1UZ3lNelV3Q1dacGJHVTZkMmx1Wkc5M2N5MWhZWEpqYURZMExtVjRaUWwyWlhKemFXOXVPakF1TVM0ekNsY3pia2xsUTBwSmQza3pURUl4YVhscVYzTnlUa0ZrYkVoMGVHczVhMU14UzNWM2FqWnRaR1kyTjJJelkwMXNNVWxqWnpBemVrcFFaVWxyTkdRMmQySkROalJHVEdaVFdsUnBlSHBQTUd0aVEwaDZkRUpSUFQwSyIKICAgIH0sCiAgICAiZGFyd2luLXg4Nl82NCI6IHsKICAgICAgInVybCI6ICJodHRwczovL2dpdGh1Yi5jb20vZGFuaWVscG9zZTE5OTYtc3RhY2svU0lHTkEtUnVzdC9yZWxlYXNlcy9kb3dubG9hZC92MC4xLjMvZGFyd2luLXg4Nl82NC5hcHAudGFyLmd6IiwKICAgICAgInNpZ25hdHVyZSI6ICJkVzUwY25WemRHVmtJR052YlcxbGJuUTZJSE5wWjI1aGRIVnlaU0JtY205dElIUmhkWEpwSUhObFkzSmxkQ0JyWlhrS1VsVlJRMUowU0Raak5GaE9ObU5MZUdrM1ZtTnFaM0pOVVdwdWVTdG5lSGxIVDFNdk9VUlFTemxxTjJkU2RuQlNSM2RaSzJsRVpEaHlia1o1YTI1cmNFcDBUM2RMZUd4VVprbHVTM0U1ZVRGTE0yeEdXVzgxUWpKMGN6QmhkMEpyVDJkRlBRcDBjblZ6ZEdWa0lHTnZiVzFsYm5RNklIUnBiV1Z6ZEdGdGNEb3hOems0TVRneU16VXdDV1pwYkdVNlpHRnlkMmx1TFhnNE5sODJOQzVoY0hBdWRHRnlMbWQ2Q1habGNuTnBiMjQ2TUM0eExqTUtZVE5LTm1KTFQzTlNkVTVWVWtWbldYSm5TazUyZFRSM01qQXJRWGRMU21GdGNXeHlTMDVPVkRkblpEUm1SbWx2VkhsUVJsaFdXVzF6VVVGV09VUnJXSHBZTjFWaE4zTk5ZMnBEYmtWak5UUkNWRmQ2UVZFOVBRbz0iCiAgICB9LAogICAgImRhcndpbi1hYXJjaDY0IjogewogICAgICAidXJsIjogImh0dHBzOi8vZ2l0aHViLmNvbS9kYW5pZWxwb3NlMTk5Ni1zdGFjay9TSUdOQS1SdXN0L3JlbGVhc2VzL2Rvd25sb2FkL3YwLjEuMy9kYXJ3aW4tYWFyY2g2NC5hcHAudGFyLmd6IiwKICAgICAgInNpZ25hdHVyZSI6ICJkVzUwY25WemRHVmtJR052YlcxbGJuUTZJSE5wWjI1aGRIVnlaU0JtY205dElIUmhkWEpwSUhObFkzSmxkQ0JyWlhrS1VsVlJRMUowU0Raak5GaE9ObFUzVFVOaFN6RkhWams1U0VWSFQySlVSMHg0YjBSS1MybFJSRWRqWm5jeFdtRm1kbU00VjNCQ1EycGxlRXhvWjFNNVpHeE5iQzlRTDFsa1RFTllhMmt2VFRCcU1sQXdjbGh0VVRGTE1uSXZkV0ZuWkZGclBRcDBjblZ6ZEdWa0lHTnZiVzFsYm5RNklIUnBiV1Z6ZEdGdGNEb3hOems0TVRneU16VXdDV1pwYkdVNlpHRnlkMmx1TFdGaGNtTm9OalF1WVhCd0xuUmhjaTVuZWdsMlpYSnphVzl1T2pBdU1TNHpDbTh2YW01R1Fta3hjVkJuVm5kRWJ5czFkR3RJYzFaVlJGbHZTbGRLYmxjeFIwa3dZV3h1VVdWSWRrZE5NR1V6UTNsQlNISnlPVzU2T1dKV05rTkxSWFo1TUZoVU5YRkJSSGx0YURKMWJrOVBaVFp3WTBOQlBUMEsiCiAgICB9CiAgfQp9' | base64 -d > files/latest.json
+          echo '0e41c4aa4ebb489e5f84295a6b2a98014208cdfcd3c27d05608c0a006ad5eaf9  files/latest.json' | sha256sum -c -
           mkdir -p verify/examples
           cp src-tauri/examples/verify_updates.rs verify/examples/
           cp src-tauri/updater.pub src-tauri/Cargo.lock verify/
-          printf '%s\n' '[package]' 'name = "signa-release-check"' 'version = "0.1.2"' 'edition = "2021"' '[dependencies]' > verify/Cargo.toml
+          printf '%s\n' '[package]' 'name = "signa-release-check"' 'version = "0.1.3"' 'edition = "2021"' '[dependencies]' > verify/Cargo.toml
           grep -E '^(base64|serde|serde_json|minisign-verify) =' src-tauri/Cargo.toml >> verify/Cargo.toml
           cargo run --manifest-path verify/Cargo.toml --example verify_updates -- "$PWD/files" < files/latest.json
           cd files
@@ -47,7 +47,7 @@ jobs:
           test "$(wc -l < SHA256SUMS.txt)" -eq 11
       - uses: actions/upload-artifact@v4
         with:
-          name: verified-012
+          name: verified-013
           path: files/
           retention-days: 1
           compression-level: 0
@@ -60,7 +60,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: verified-012
+          name: verified-013
           path: files
       - name: Comprobar el borrador completo antes de promoverlo
         working-directory: files
@@ -70,15 +70,15 @@ jobs:
         run: |
           set -euo pipefail
           sha256sum -c SHA256SUMS.txt
-          echo '5b0937394e13080d236ce3e52702a95a2c2ba7f1cd442376d471bb23056df7fe  latest.json' | sha256sum -c -
+          echo '0e41c4aa4ebb489e5f84295a6b2a98014208cdfcd3c27d05608c0a006ad5eaf9  latest.json' | sha256sum -c -
           test "$(find . -mindepth 1 | wc -l)" -eq 12
-          gh release create v0.1.2 --target 7b648f33df08f399905dc4e1897d207f1c5468ae --draft \
-            --title "SIGNA 0.1.2 · Notas y asistencias" \
-            --notes "Corrige la distribución de Actividades y porcentajes en la aplicación instalada. El instalador ligero de Windows descarga WebView2 si falta y en ese caso necesita internet. Desde 0.1.1 usa Buscar actualizaciones en SIGNA. Para instalar en Windows 11 elige windows-x86_64.exe (Intel o AMD) o windows-aarch64.exe (ARM). En Mac elige el DMG arm64 (chip de Apple) o x64 (Intel). Los paquetes del actualizador llevan firma de Tauri. Sin certificado de editor de Windows ni notarización de Apple. El sistema puede bloquear la instalación. Conserva una copia de tus datos antes de actualizar." \
+          gh release create v0.1.3 --target f8d1ffd1fdbb7e85b44c8e376232ff4aa2cbaa68 --draft \
+            --title "SIGNA 0.1.3 · Limpiar retirados" \
+            --notes "En Notas o Asistencias abre Corte → Limpiar retirados. Revisa las actividades, subactividades y semanas retiradas antes de confirmar su eliminación definitiva. Se conservan los registros activos y los respaldos existentes. El instalador ligero de Windows descarga WebView2 si falta y en ese caso necesita internet. En versiones anteriores con el actualizador activo usa Buscar actualizaciones en SIGNA. Para instalar en Windows 11 elige windows-x86_64.exe (Intel o AMD) o windows-aarch64.exe (ARM). En Mac elige el DMG arm64 (chip de Apple) o x64 (Intel). Los paquetes del actualizador llevan firma de Tauri. Sin certificado de editor de Windows ni notarización de Apple. El sistema puede bloquear la instalación. Conserva una copia de tus datos antes de actualizar." \
             *.exe *.dmg *.app.tar.gz *.sig latest.json SHA256SUMS.txt
           LC_ALL=C sha256sum * | LC_ALL=C sort > ../local
-          gh api "repos/$GITHUB_REPOSITORY/releases" | jq -er '.[] | select(.draft and .tag_name=="v0.1.2") | .assets[] | [(.digest | sub("^sha256:";"")), .name] | join("  ")' | LC_ALL=C sort > ../remote
+          gh api "repos/$GITHUB_REPOSITORY/releases" | jq -er '.[] | select(.draft and .tag_name=="v0.1.3") | .assets[] | [(.digest | sub("^sha256:";"")), .name] | join("  ")' | LC_ALL=C sort > ../remote
           diff -u ../local ../remote
-          gh release edit v0.1.2 --draft=false --prerelease=false --latest
+          gh release edit v0.1.3 --draft=false --prerelease=false --latest
           curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/latest.json" -o ../served
           cmp latest.json ../served
