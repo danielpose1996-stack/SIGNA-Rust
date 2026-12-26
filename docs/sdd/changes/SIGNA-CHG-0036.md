@@ -24,3 +24,9 @@ El titular revisó el cambio 0035 y solicita subirlo a main y hacerlo actualizab
 [Actions 51741912606](https://github.com/danielpose1996-stack/SIGNA-Rust/actions/runs/51741912606) completó la matriz y el empaquetado de f8d1ffd1fdbb7e85b44c8e376232ff4aa2cbaa68. Se contrastaron los seis archivos locales con las sumas SHA-256 de la tarea de empaquetado. El ZIP 17831979369 tiene huella 13c81890d49f33a8e909bee40d5444ca8bb978f7b45d8dd0a18a468ff3e20a92. El titular firmó en su equipo. El ejemplo Rust verify_updates validó las cuatro firmas, sus destinos y la versión 0.1.3. El manifiesto público tiene huella 0e41c4aa4ebb489e5f84295a6b2a98014208cdfcd3c27d05608c0a006ad5eaf9. Se excluyen los archivos de firma privada del repositorio.
 
 El flujo de promoción queda limitado a esa revisión y repite la comprobación antes del borrador. Deben coincidir las sumas de los doce archivos y el manifiesto servido por el canal. La prueba de instalación en equipos de usuarios queda pendiente.
+
+## REL36D · Reintento de publicación
+
+La verificación del candidato fue correcta en la ejecución 51872056467. GitHub devolvió 403 al crear la publicación sobre el commit anterior al avance de main. No se observó etiqueta 0.1.3 ni publicación. Se conserva 0.1.2. No se ha determinado la causa exacta del rechazo.
+
+El reintento debe apuntar a la revisión que ejecuta la publicación, con permiso contents: write limitado al trabajo de publicación. Previamente se debe comparar la revisión de compilación con la de publicación y rechazar diferencias fuera del flujo de promoción y los registros de entrega. No se recompila ni se repite la firma. La etiqueta debe identificar la revisión de publicación y el registro conserva la revisión exacta de los binarios.
