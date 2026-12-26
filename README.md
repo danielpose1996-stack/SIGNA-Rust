@@ -1,10 +1,29 @@
-<img src="src-tauri/icons/128x128.png" align="right" width="88" alt="Emblema de SIGNA">
+<div align="center">
 
-# SIGNA · Notas y asistencias
+<img src="src-tauri/icons/512x512.png" width="144" alt="Logotipo de SIGNA">
 
-**Sistema Integral de Gestión de Notas y Asistencias** para docentes. Organiza el semestre, registra las notas y la asistencia de cada grupo y detecta a tiempo quién necesita apoyo. Los datos académicos se guardan en tu equipo.
+<h1>SIGNA Rust</h1>
 
-## [Descargar SIGNA para Windows y Mac](https://github.com/danielpose1996-stack/SIGNA-Rust/releases)
+<strong>Sistema Integral de Gestión de Notas y Asistencias</strong>
+
+Aplicación de escritorio para docentes universitarios.<br>
+Organiza tus materias, califica por cortes y acompaña el progreso de tus estudiantes.
+
+[![Versión 0.1.3](https://img.shields.io/badge/versi%C3%B3n-0.1.3-0D9488?style=flat-square)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/latest)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-164E63?style=flat-square)](LICENSE)
+![Windows 11](https://img.shields.io/badge/Windows-11-2563EB?style=flat-square)
+![macOS](https://img.shields.io/badge/macOS-Intel%20%7C%20Apple%20Silicon-334155?style=flat-square)
+![Datos locales](https://img.shields.io/badge/datos-locales-0F766E?style=flat-square)
+
+[![Descargar SIGNA](https://img.shields.io/badge/Descargar_SIGNA-Windows_y_macOS-0F766E?style=for-the-badge)](#descargar-signa)
+
+[Descargas](#descargar-signa) · [Funcionalidades](#funcionalidades) · [Instalación y actualización](#instalar-o-actualizar) · [Tecnologías](#tecnologías) · [Documentación](#documentación-del-proyecto) · [Licencia](#licencia)
+
+</div>
+
+---
+
+## Descargar SIGNA
 
 **[0.1.3 · Versión ligera](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/tag/v0.1.3)** · Prueba con datos ficticios. Los instaladores carecen de certificado de editor y notarización. Windows o macOS pueden mostrar una advertencia o bloquear la instalación.
 
@@ -41,7 +60,7 @@ La suma comprueba la integridad de la descarga. La identidad del editor requiere
 
 </details>
 
-## Qué puedes hacer con SIGNA
+## Funcionalidades
 
 | En tu trabajo docente | En SIGNA |
 |---|---|
@@ -52,9 +71,27 @@ La suma comprueba la integridad de la descarga. La identidad del editor requiere
 | Entregar resultados | Prepara reportes de notas y asistencia para imprimir o guardar en PDF. |
 | Conservar tu trabajo | Elige una carpeta privada en **Respaldos**. SIGNA conserva las cinco copias automáticas más recientes y mantiene las manuales por separado. |
 
-**Para empezar**, abre **Mis Materias**, crea un semestre y una materia de prueba. En **Notas y Asistencias**, configura el primer corte y registra una nota. Vuelve a **Inicio** para ver el promedio del grupo.
+### Primeros pasos
 
-Las copias nuevas se guardan sin cifrar. Protege la carpeta de respaldos y evita compartir listas o reportes en GitHub. SIGNA-Rust es un proyecto independiente y no importa automáticamente el catálogo del SIGNA original.
+Abre **Mis Materias**, crea un semestre y una materia de prueba. En **Notas y Asistencias**, configura el primer corte y registra una nota. Vuelve a **Inicio** para ver el promedio del grupo.
+
+### Tus datos, en tu equipo
+
+Las tareas académicas no requieren una cuenta en la nube. Las copias nuevas se guardan sin cifrar. Protege la carpeta de respaldos y evita compartir listas o reportes en GitHub. SIGNA-Rust es un proyecto independiente y no importa automáticamente el catálogo del SIGNA original.
+
+## Tecnologías
+
+![Rust](https://img.shields.io/badge/Rust-backend-CE422B?style=flat-square&logo=rust)
+![Tauri](https://img.shields.io/badge/Tauri-escritorio-0F766E?style=flat-square&logo=tauri)
+![Angular](https://img.shields.io/badge/Angular-interfaz-DD0031?style=flat-square&logo=angular)
+![SQLite](https://img.shields.io/badge/SQLite-persistencia-003B57?style=flat-square&logo=sqlite)
+
+| Tecnología | Función |
+|---|---|
+| **Rust** | Reglas académicas, validación y operaciones de datos. |
+| **Angular** | Interfaz de materias, calificaciones, asistencias y reportes. |
+| **Tauri** | Cliente de escritorio, instaladores y actualización firmada. |
+| **SQLite** | Catálogo y almacenamiento local, sin un servidor de base de datos. |
 
 ## Documentación del proyecto
 
@@ -64,7 +101,10 @@ Las copias nuevas se guardan sin cifrar. Protege la carpeta de respaldos y evita
 
 ## Desarrollo
 
-Angular presenta las materias, los cortes y los reportes. Rust valida y guarda el catálogo en SQLite local. Tauri integra la ventana y el empaquetado de escritorio. La [entrega 0027](docs/sdd/changes/SIGNA-CHG-0027.md) incluye la clave pública de verificación de actualizaciones. Consulta el [procedimiento de firma y publicación](docs/sdd/ENTREGA.md).
+El proceso de ingeniería sigue **SDD → TDD → implementación → validación**. La [entrega 0027](docs/sdd/changes/SIGNA-CHG-0027.md) incluye la clave pública de verificación de actualizaciones. Consulta el [procedimiento de firma y publicación](docs/sdd/ENTREGA.md).
+
+<details>
+<summary><strong>Ejecutar y probar el proyecto en local</strong></summary>
 
 ### Revisión local en Windows
 
@@ -93,6 +133,8 @@ npm run tauri -- dev
 
 Los archivos de bloqueo se incluyen para reproducir las dependencias. Usa Node 24 compatible con el rango de package.json. El equipo de desarrollo del cambio 0022 ejecutó las pruebas con Node 26 fuera de ese rango. La verificación de integración usa Node 24.
 
+</details>
+
 ## Cómo seguir los cambios
 
 Cada fila de la [matriz](docs/sdd/TRACEABILITY.md) conduce a un registro de requisitos, pruebas previas, implementación, resultados y pendientes. El [cambio 0022](docs/sdd/changes/SIGNA-CHG-0022.md) documenta el emblema, los avatares, la selección de archivos y la entrega. Las pruebas de cliente están en [tests](tests) y las de contrato y almacenamiento en [src-tauri/tests](src-tauri/tests).
@@ -102,9 +144,16 @@ Cada fila de la [matriz](docs/sdd/TRACEABILITY.md) conduce a un registro de requ
 - `cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check` comprueba formato. Ejecuta también `cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets --all-features -- -D warnings`.
 - La [guía de entrega](docs/sdd/ENTREGA.md) separa las compilaciones de prueba de la firma y publicación de una versión. La verificación manual no publica paquetes.
 
-## Revisión pública
+<details>
+<summary><strong>Controles antes de contribuir o publicar</strong></summary>
+
+### Revisión pública
 
 Seguir AGENTS.md. Usar solo datos ficticios. Tras seleccionar rutas concretas con Git, ejecutar `node scripts/review.mjs`, `git diff --cached --check` y revisar el diff y las imágenes. El filtro es auxiliar y no sustituye la inspección. Mostrar el inventario al responsable antes de subir. Los commits ordinarios no publican versiones. La entrega preliminar autorizada se aísla del canal estable.
+
+</details>
+
+---
 
 ## Licencia
 
