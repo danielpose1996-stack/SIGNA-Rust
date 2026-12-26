@@ -1,4 +1,4 @@
-name: Conservar solo la entrega publicada 0.1.2
+name: Comprobar descargas de SIGNA 0.1.3 y retirar 0.1.2
 on:
   push:
     branches: [main]
@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   archive:
-    if: github.repository == 'danielpose1996-stack/SIGNA-Rust' && github.event.before == 'e09d43a06822a4fb2ffa87dcc894551dbe8d3f22'
+    if: github.repository == 'danielpose1996-stack/SIGNA-Rust' && github.event.before == 'eb32bc68a5d42f279e5eeecbe3b9cc925026bb4c'
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -17,27 +17,47 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test --test-name-pattern=REL33 tests/icons.test.mjs
-      - name: Verificar la ruta pública y retirar únicamente las dos preliminares identificadas
+      - run: node --test --test-name-pattern=REL37 tests/icons.test.mjs
+      - name: Verificar el canal y contrastar las descargas con las huellas de publicación
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          curl -fsSL --retry 4 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/latest.json" -o "$RUNNER_TEMP/latest.json"
-          echo "5b0937394e13080d236ce3e52702a95a2c2ba7f1cd442376d471bb23056df7fe  $RUNNER_TEMP/latest.json" | sha256sum -c -
+          curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/latest.json" -o "$RUNNER_TEMP/latest.json"
+          echo "0e41c4aa4ebb489e5f84295a6b2a98014208cdfcd3c27d05608c0a006ad5eaf9  $RUNNER_TEMP/latest.json" | sha256sum -c -
+          gh api "repos/$GITHUB_REPOSITORY/readme" --jq .content | base64 --decode | cmp - README.md
+          mkdir "$RUNNER_TEMP/assets"
+          cd "$RUNNER_TEMP/assets"
+          for file in windows-{aarch64,x86_64}.exe SIGNA-macos-{arm64,x64}.dmg darwin-{aarch64,x86_64}.app.tar.gz windows-{aarch64,x86_64}.exe.sig darwin-{aarch64,x86_64}.app.tar.gz.sig latest.json SHA256SUMS.txt; do
+            curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/v0.1.3/$file" -o "$file"
+          done
+          echo '41a51f69836387efe99ff31e13a9a9e8398f404b88d6ff2d563c7ca07af15bdd  SHA256SUMS.txt' | sha256sum -c -
+          sha256sum -c SHA256SUMS.txt
+          cmp latest.json "$RUNNER_TEMP/latest.json"
+      - name: Retirar solo la publicación autorizada conservando ambas etiquetas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
           node --input-type=module <<'NODE'
           import {execFileSync} from 'node:child_process'
           import {readFileSync} from 'node:fs'
-          import {retirePlan} from './scripts/only-012.mjs'
+          import {retirePlan} from './scripts/only-013.mjs'
           const root='repos/danielpose1996-stack/SIGNA-Rust/'
           const api=path=>JSON.parse(execFileSync('gh',['api',root+path],{encoding:'utf8'}))
           function pendientes(){
             if(api('branches/main').commit.sha!==process.env.GITHUB_SHA)throw Error('Cambió la portada publicada')
-            return retirePlan(api('releases/latest'),api('releases?per_page=100'),readFileSync('README.md','utf8'),'5b0937394e13080d236ce3e52702a95a2c2ba7f1cd442376d471bb23056df7fe')
+            if(api('git/ref/tags/v0.1.2').object.sha!=='7b648f33df08f399905dc4e1897d207f1c5468ae')throw Error('Cambió la etiqueta anterior')
+            if(api('git/ref/tags/v0.1.3').object.sha!=='eb32bc68a5d42f279e5eeecbe3b9cc925026bb4c')throw Error('Cambió la nueva etiqueta')
+            const latest=api('releases/latest')
+            if(latest.id!==497880403)throw Error('Cambió la publicación')
+            return retirePlan(latest,api('releases?per_page=100'),readFileSync('README.md','utf8'),'0e41c4aa4ebb489e5f84295a6b2a98014208cdfcd3c27d05608c0a006ad5eaf9')
           }
           for(const id of pendientes()){
-            if(!pendientes().includes(id))throw Error('Cambio en la publicación')
+            if(id!==495700726||!pendientes().includes(id))throw Error('Cambio en la publicación')
             execFileSync('gh',['api','--method','DELETE',root+`releases/${id}`],{stdio:'inherit'})
           }
-          if(pendientes().length)throw Error('Quedan preliminares')
+          if(pendientes().length)throw Error('Queda la entrega anterior')
           NODE
+          curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/latest.json" -o "$RUNNER_TEMP/served"
+          cmp "$RUNNER_TEMP/latest.json" "$RUNNER_TEMP/served"

@@ -30,3 +30,7 @@ El flujo de promoción queda limitado a esa revisión y repite la comprobación 
 La verificación del candidato fue correcta en la ejecución 51872056467. GitHub devolvió 403 al crear la publicación sobre el commit anterior al avance de main. No se observó etiqueta 0.1.3 ni publicación. Se conserva 0.1.2. No se ha determinado la causa exacta del rechazo.
 
 El reintento debe apuntar a la revisión que ejecuta la publicación, con permiso contents: write limitado al trabajo de publicación. Previamente se debe comparar la revisión de compilación con la de publicación y rechazar diferencias fuera del flujo de promoción y los registros de entrega. No se recompila ni se repite la firma. La etiqueta debe identificar la revisión de publicación y el registro conserva la revisión exacta de los binarios.
+
+## Publicación verificada
+
+La [ejecución de publicación](https://github.com/danielpose1996-stack/SIGNA-Rust/actions/runs/51872331991) completó la validación de las firmas y los doce archivos del borrador. La etiqueta [v0.1.3](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/tag/v0.1.3) apunta a eb32bc68a5d42f279e5eeecbe3b9cc925026bb4c. Únicamente este registro y el flujo de promoción difieren de la compilación firmada. El endpoint de Latest entregó el mismo manifiesto byte a byte. Sigue pendiente la prueba de instalación en equipos finales.

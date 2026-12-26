@@ -6,27 +6,27 @@
 
 ## [Descargar SIGNA para Windows y Mac](https://github.com/danielpose1996-stack/SIGNA-Rust/releases)
 
-**[0.1.2 · Versión ligera](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/tag/v0.1.2)** · Prueba con datos ficticios. Los instaladores carecen de certificado de editor y notarización. Windows o macOS pueden mostrar una advertencia o bloquear la instalación.
+**[0.1.3 · Versión ligera](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/tag/v0.1.3)** · Prueba con datos ficticios. Los instaladores carecen de certificado de editor y notarización. Windows o macOS pueden mostrar una advertencia o bloquear la instalación.
 
 | Tu equipo | Descarga directa | Tamaño |
 |---|---|---|
-| Windows 11 · Intel o AMD | [**Descargar Windows x64** (.exe)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.2/windows-x86_64.exe) | 3,74 MB |
-| Windows 11 · procesador ARM | [**Descargar Windows ARM64** (.exe)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.2/windows-aarch64.exe) | 3,39 MB |
-| Mac · chip de Apple (serie M) | [**Descargar Mac Apple Silicon** (.dmg)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.2/SIGNA-macos-arm64.dmg) | 7,37 MB |
-| Mac · procesador Intel | [**Descargar Mac Intel** (.dmg)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.2/SIGNA-macos-x64.dmg) | 7,50 MB |
+| Windows 11 · Intel o AMD | [**Descargar Windows x64** (.exe)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.3/windows-x86_64.exe) | 3,75 MB |
+| Windows 11 · procesador ARM | [**Descargar Windows ARM64** (.exe)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.3/windows-aarch64.exe) | 3,40 MB |
+| Mac · chip de Apple (serie M) | [**Descargar Mac Apple Silicon** (.dmg)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.3/SIGNA-macos-arm64.dmg) | 7,39 MB |
+| Mac · procesador Intel | [**Descargar Mac Intel** (.dmg)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.3/SIGNA-macos-x64.dmg) | 7,52 MB |
 
 **¿Cuál elijo?** En Windows abre **Configuración → Sistema → Información → Tipo de sistema**. En Mac abre el **menú Apple → Acerca de esta Mac** y revisa el chip o procesador.
 
 **Requisitos mínimos previstos** · Windows 11 25H2 para Home o Pro, 24H2 para Enterprise o Education, o macOS 15. El instalador ligero usa WebView2 de Windows. Si falta, necesita internet para descargarlo. Tras la instalación, las tareas académicas y los respaldos funcionan sin conexión. Consulta la [compatibilidad por equipo](docs/sdd/COMPATIBILIDAD_RELEASES.md) y la [guía de instalación](docs/sdd/ENTREGA.md).
 
-[Sumas de verificación SHA-256](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.2/SHA256SUMS.txt) · [Todas las versiones y archivos (Assets)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases)
+[Sumas de verificación SHA-256](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.3/SHA256SUMS.txt) · [Todas las versiones y archivos (Assets)](https://github.com/danielpose1996-stack/SIGNA-Rust/releases)
 
-**Novedades de la 0.1.2** · Se corrigió el diseño de Actividades y porcentajes en la aplicación instalada. Consulta la [comparación del tamaño de los instaladores](docs/sdd/changes/SIGNA-CHG-0034.md).
+**Nuevo en 0.1.3 · Limpiar retirados.** En Notas o Asistencias abre **Corte → Limpiar retirados**. Revisa las actividades, subactividades y semanas que ya no necesitas. Antes de confirmar verás cuántas notas, bonificaciones y asistencias se eliminarán. Los elementos activos y los respaldos existentes se conservan. La eliminación es definitiva.
 
 ## Instalar o actualizar
 
 - **Primera instalación.** Abre el archivo `.exe` en Windows. En Mac, abre el `.dmg` y arrastra SIGNA a Aplicaciones. No necesitas instalar Node ni Rust.
-- **Si ya tienes 0.1.1**, crea un respaldo. Con internet, selecciona **Buscar actualizaciones** en el menú lateral y confirma la instalación de 0.1.2 sin desinstalar SIGNA. La aplicación verifica la firma de Tauri antes de instalar.
+- **Si ya tienes 0.1.1 o 0.1.2**, crea un respaldo. Con internet, selecciona **Buscar actualizaciones** en el menú lateral y confirma la instalación de 0.1.3 sin desinstalar SIGNA. La aplicación verifica la firma de Tauri antes de instalar.
 - **Si tienes 0.1.0**, crea un respaldo, cierra SIGNA e instala la versión de la tabla una vez para habilitar el actualizador.
 
 <details>

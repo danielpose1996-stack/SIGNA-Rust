@@ -215,3 +215,7 @@ Los cambios 0010–0012 mantienen el trabajo y las pruebas en el equipo. Esperar
 ## 30. Candidata 0.1.3
 
 [SIGNA-CHG-0036](changes/SIGNA-CHG-0036.md) prepara la distribución de Limpiar retirados mediante el canal estable. Se requieren la matriz de compilación y la firma local de Tauri antes de publicar. El titular autorizó para esta versión la excepción de certificados de editor y notarización.
+
+## 31. Descargas de 0.1.3
+
+[La entrega 0.1.3](changes/SIGNA-CHG-0036.md) distribuye la limpieza de retirados. [SIGNA-CHG-0037](changes/SIGNA-CHG-0037.md) limita la retirada a la publicación 0.1.2 tras comprobar las descargas nuevas y la portada. Las etiquetas de código se mantienen.

@@ -209,3 +209,48 @@ test('REL31 y REL33 la revisión admite solo los dos flujos adicionales previsto
     assert.throws(()=>review('.github/workflows/'+name+'-extra.yml','name: control'))
   }
 })
+
+test('REL37A portada vigente y acceso a los instaladores de 0.1.3',()=>{
+  const md=text('README.md')
+  for(const name of ['windows-x86_64.exe','windows-aarch64.exe','SIGNA-macos-arm64.dmg','SIGNA-macos-x64.dmg','SHA256SUMS.txt']){
+    assert.ok(md.includes('](https://github.com/danielpose1996-stack/SIGNA-Rust/releases/download/v0.1.3/'+name+')'))
+  }
+  assert.ok(!md.includes('/releases/download/v0.1.2/'))
+  assert.ok(md.includes('Limpiar retirados')&&md.includes('Buscar actualizaciones'))
+})
+
+test('REL37B y C solo retirar 0.1.2 tras comprobar la nueva entrega',async()=>{
+  const {retirePlan}=await import('../scripts/only-013.mjs')
+  const digest='a'.repeat(64)
+  const files=['windows-x86_64.exe','windows-aarch64.exe','darwin-aarch64.app.tar.gz','darwin-x86_64.app.tar.gz']
+  const names=[...files,...files.map(x=>x+'.sig'),'SIGNA-macos-x64.dmg','SIGNA-macos-arm64.dmg','SHA256SUMS.txt','latest.json']
+  const latest={id:42,tag_name:'v0.1.3',target_commitish:'eb32bc68a5d42f279e5eeecbe3b9cc925026bb4c',prerelease:false,draft:false,
+    assets:names.map(name=>({name,size:100,state:'uploaded',digest:'sha256:'+digest}))}
+  const old={id:495700726,tag_name:'v0.1.2',target_commitish:'7b648f33df08f399905dc4e1897d207f1c5468ae',prerelease:false,draft:false}
+  const md=text('README.md')
+  const check=(current=latest,previous=[old],readme=md)=>retirePlan(current,[latest,...previous],readme,digest)
+  assert.deepEqual(check(),[old.id])
+  assert.deepEqual(check(latest,[]),[])
+  for(const patch of [{tag_name:'v9'},{id:123},{target_commitish:'otro'},{prerelease:true},{draft:true}]){
+    assert.throws(()=>check({...latest,...patch}))
+    assert.throws(()=>check(latest,[{...old,...patch}]))
+  }
+  assert.throws(()=>check(latest,[old,{...old,id:123}]))
+  assert.throws(()=>check({...latest,assets:latest.assets.slice(1)}))
+  assert.throws(()=>check({...latest,assets:latest.assets.map(a=>({...a,digest:'sha256:'+'b'.repeat(64)}))}))
+  assert.throws(()=>check(latest,[old],md.replace('windows-x86_64.exe','incorrecto.exe')))
+  assert.throws(()=>check(latest,[old],md+' /releases/download/v0.1.2/old'))
+})
+
+test('REL37C la retirada verifica las descargas, la portada y las dos etiquetas',()=>{
+  const y=text('.github/workflows/retire.yml')
+  review('.github/workflows/retire.yml',file('.github/workflows/retire.yml'))
+  assert.ok(y.includes("github.event.before == 'eb32bc68a5d42f279e5eeecbe3b9cc925026bb4c'"))
+  let index=-1
+  for(const value of ['releases/latest/download/latest.json','/readme','cmp - README.md','/releases/download/v0.1.3/','sha256sum -c SHA256SUMS.txt','git/ref/tags/v0.1.2','git/ref/tags/v0.1.3','pendientes().includes(id)',"'DELETE'",'if(pendientes().length)','releases/latest/download/latest.json']){
+    const pos=y.indexOf(value,index+1)
+    assert.ok(pos>index,'Falta comprobar '+value)
+    index=pos
+  }
+  assert.doesNotMatch(y,/--cleanup-tag|continue-on-error|git push|secrets\./)
+})
